@@ -1,46 +1,51 @@
-# TaskForge
+# ShVautt
 
-**A software engineering laboratory for the development and evolution of Engcrate.**
+**An ongoing software engineering laboratory for portable Unix software and AI-assisted development.**
 
 ## Overview
 
-TaskForge is an independent software engineering laboratory created to support the development and evolution of [Engcrate](https://github.com/marcelositr/engcrate).
+ShVautt is an independent, continuously evolving software engineering laboratory. It is the place where ideas are explored, prototypes are built, technical decisions are tested, and engineering practices are evaluated through real implementation work.
 
-It uses a real-world software project as an experimental environment to explore engineering practices, test technical decisions, and investigate the challenges of maintaining software over time.
+The laboratory is organized around a single repository. Source code, experiments, tests, technical documentation, decisions, and recorded results live together and evolve under version control.
 
 ## Purpose
 
-The main goal is to understand how software can remain reliable, portable, and maintainable as requirements and complexity evolve.
+The goal is to investigate how small software projects can remain portable, understandable, reliable, and maintainable as they evolve.
 
-The experiment focuses on:
+ShVautt is also used to examine how AI-assisted development behaves over time: whether an agent can preserve project context, respect established constraints, explain its changes, and avoid introducing regressions as the codebase and requirements change.
 
-- **Portability:** POSIX shell compatibility across Unix-like systems.
-- **Consistency:** preserving technical decisions, requirements, and established constraints.
-- **Architecture:** evaluating design choices as the project evolves.
-- **Reliability:** detecting regressions and validating behavior.
-- **AI-assisted development:** evaluating whether AI agents can contribute to long-term development without losing technical context or violating established requirements.
+## Engineering Focus
 
-## Expected Outcomes
+The laboratory places particular emphasis on:
 
-TaskForge aims to produce practical engineering knowledge through:
+- **Portability:** targeting Unix-like systems, especially Linux and BSD, and preferring POSIX interfaces where they are sufficient.
+- **Shell correctness:** treating `/bin/sh` and POSIX shell behavior as portability constraints, not assuming Bash or GNU-specific extensions.
+- **Explicit decisions:** recording relevant requirements, constraints, trade-offs, and reasons behind technical choices.
+- **Reliability:** validating behavior with reproducible tests and checking for regressions after changes.
+- **Maintainability:** favoring clear, reviewable implementations over unnecessary complexity.
+- **AI-assisted development:** evaluating context retention, instruction adherence, technical accuracy, and the quality of changes produced with AI assistance.
 
-- Reproducible tests and documented results.
-- Evaluation of technical decisions and their consequences.
-- Identification of limitations and recurring failure patterns.
-- Better engineering practices to inform Engcrate's development.
+## Working Principles
 
-The experiment values evidence over assumptions. Not every approach is expected to succeed, and failures are part of the learning process.
+- Evidence takes precedence over assumptions.
+- Portability claims must be supported by tests or clearly documented limitations.
+- Experiments should be reproducible whenever practical.
+- Failures and rejected approaches are useful results and should be documented.
+- Existing constraints and accepted decisions must not be silently changed.
+- Changes should remain reviewable, with their purpose and validation made clear.
 
-## Relationship with Engcrate
+## Repository as the Laboratory
 
-TaskForge and Engcrate are independent projects with related purposes.
+ShVautt keeps the work in one place. The repository may contain implementation code, prototypes, test suites, scripts, design notes, engineering decisions, and experiment records.
 
-TaskForge provides an environment for experimentation, while Engcrate can benefit from the knowledge and findings produced by that work. Neither project is a runtime dependency of the other.
+These are parts of the same laboratory, not separate projects that require independent repositories or external knowledge stores. Git history provides the record of how the work changes.
 
 ## Project Nature
 
-TaskForge is an ongoing laboratory, not a product with a predefined completion point. Its scope and implementation may evolve as new engineering challenges emerge.
+ShVautt is an ongoing laboratory, not a product with a predefined completion date or a fixed feature list. Its experiments and implementation scope may change as new questions and engineering challenges emerge.
+
+The laboratory does not promise universal portability or perfect behavior. It aims to make its assumptions visible, test its claims, and document what works, what fails, and why.
 
 ---
 
-*Independent project. Continuous experimentation. Practical engineering.*
+*One repository. Continuous experimentation. Practical engineering.*
