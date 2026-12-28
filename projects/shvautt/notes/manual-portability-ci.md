@@ -1,18 +1,18 @@
 ---
-created_at: 2026-12-27
+created_at: 2026-12-27T00:00:00Z
 id: 6c34b9e7-1a2d-4d3e-9f61-0a5d6d5a8c21
 project: shvautt
 schema_version: 1
 title: Manual Portability CI
 type: project-note
-updated_at: 2026-12-27
+updated_at: 2026-12-28T01:56:32Z
 ---
 
 # Manual Portability CI
 
 ## Status
 
-The workflow and both existing test suites, together with their relevant experiment records, were integrated into `main` by PR #2 using squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. GitHub reports the workflow as active on the default branch. It has not yet been executed by GitHub Actions. No portability result is claimed from this workflow yet.
+The workflow and both existing test suites, together with their relevant experiment records, were integrated into `main` by PR #2 using squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. GitHub reports the workflow as active on the default branch. Its first all-target execution is complete; six jobs passed and two exposed isolated issues now under correction. No broad portability claim is made.
 
 ## Workflow
 
@@ -49,10 +49,23 @@ Linux containers run sequentially within a single matrix job. BSD targets use th
 - The utility suite invokes the existing 21-test runner with `TEST_SHELL=/bin/sh`.
 - Debian runs the existing shell runner, including its Dash, POSH, Bash POSIX and checkbashisms checks. The required packages are installed inside the disposable Debian container.
 - Other targets run the ten existing shell test scripts individually with their native `/bin/sh`, including syntax checks. The existing multi-shell runner is not invoked there because its Dash/POSH/Bash/checkbashisms prerequisites are not part of those environments.
-- No existing test files, expected results, or test plans were modified.
+- The initial run led to a targeted correction in the existing `pwd.sh` test; its POSIX expectation is preserved while the unrelated `cd` dependency is removed. The Debian workflow package list is also being corrected to provide the external `kill` utility.
 - BSD execution is an initial exploratory baseline. It does not establish BSD compatibility or conformance; failures and unsupported assumptions must be evaluated and recorded before any claim is made.
-- The workflow has not yet been validated by an actual GitHub Actions run. Container availability, VM action behavior, package installation and test outcomes remain to be verified.
+- First actual execution: workflow run [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147). Alpine, BusyBox, Void glibc, Void musl, FreeBSD and OpenBSD passed both suites. Debian failed one POSH runtime case because external `kill` was absent; NetBSD failed one `pwd.sh` runtime assertion because the test assumed its builtin `cd` retained a logical symlink path. Debian passed 30/30 shell syntax checks and 21/21 utility runtime/syntax checks. NetBSD passed 10/10 shell runtime/syntax checks and 21/21 utility syntax checks.
+- The Debian workflow now installs `procps`. The `pwd.sh` test now initializes a fresh selected shell with an explicit valid logical `PWD`, separating `pwd -L` from NetBSD's documented `cd` behavior. These corrections have not yet been verified by a subsequent workflow run.
 
 ## Activation
 
 GitHub requires a `workflow_dispatch` workflow to exist on the repository's default branch before it can be dispatched from the Actions interface. This workflow is now present and active on `main`; it can be started manually from the repository's Actions page.
+
+
+## First execution assessment
+
+Run #5 exercised all eight targets sequentially with both suites. Six of eight jobs passed. Debian's only failure was POSH's missing external `kill` command in `traps.sh`; its shell syntax and utility suites passed, and Dash/Bash POSIX runtime tests passed. NetBSD's shell suite passed, as did utility syntax, with one runtime failure in `pwd.sh`. The original assertion assumed `cd` preserved a logical symlink path, while NetBSD documents that its builtin `cd` does not implement `-L`.
+
+The proposed corrections are limited to installing Debian's `procps` prerequisite and isolating the logical `PWD` input used to test builtin/external `pwd -L`. A subsequent manual run is required before recording either correction as successful.
+
+
+## Validation process note
+
+A limited assistant-container smoke check of the revised `pwd.sh` passed under the container-provided `/bin/sh` and Bash POSIX mode. The assistant container did not have Docker, so this was not the required Docker pre-validation. The smoke check was performed before that required pre-validation, which is a workflow-order deviation. No user-local files or repository files were created during the smoke check. Before any further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone with each image's native `/bin/sh`. This assistant-side smoke check must not be counted as Docker, NetBSD or CI evidence.

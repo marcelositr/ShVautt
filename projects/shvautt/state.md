@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: ShVautt
 type: project-state
-updated_at: 2026-12-28T00:58:51.449Z
+updated_at: 2026-12-28T01:56:32Z
 ---
 
 # ShVautt
@@ -143,4 +143,46 @@ Batch 6 initial verification found a test-oracle defect: 140/147 runtime checks 
 
 The manual portability workflow and its required test suites are integrated into `main` by PR #2, squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. The integration adds the workflow, the existing ten-test POSIX shell baseline, the existing 21-test POSIX utility baseline, and their relevant experiment records. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is generated from the selected target and limited to one concurrent job. The workflow has no automatic push, pull-request or scheduled trigger.
 
-GitHub reports the workflow as active on the default branch. It has not yet been executed by GitHub Actions, so image availability, VMActions VM setup, package prerequisites and actual test behavior remain unverified. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+GitHub reports the workflow as active on the default branch. Its first all-target, both-suite execution is recorded below; the initial run exposed two isolated failures that are being corrected and require a fresh run. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+
+
+### First manual portability CI execution
+
+Workflow run [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147) executed all eight targets with both suites. Six jobs passed: Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD and OpenBSD.
+
+Debian passed all 30 shell syntax checks and all 21 utility runtime/syntax checks, but POSH had one runtime failure in `traps.sh`: the external `kill` utility was absent. Dash and Bash POSIX mode passed. The workflow package list is being corrected to install `procps`.
+
+NetBSD passed all ten shell runtime/syntax checks and all 21 utility syntax checks, but had one utility runtime failure in `pwd.sh`. The test incorrectly assumed that NetBSD `sh`'s builtin `cd` retained a logical symlink path. NetBSD's manual documents that its builtin `cd` does not support `-L`. The test is being revised to initialize a fresh selected shell with a valid logical `PWD`, isolating builtin and external `pwd -L` from `cd` behavior.
+
+The first run is exploratory evidence only. No compatibility claim is made. The workflow and test corrections require a new manual run before the matrix can be considered verified.
+
+
+### Assistant-side smoke-check limitation
+
+The revised `pwd.sh` passed a limited smoke check under the assistant container's `/bin/sh` and Bash POSIX mode. That check is not Docker or NetBSD evidence. The assistant container did not provide Docker, and the required three-image Docker pre-validation was not performed before this temporary smoke check. This was a workflow-order deviation. No files were created or changed in the user's local environment. Before further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone using each image's native `/bin/sh`; do not treat the assistant-side smoke check as a substitute.
+
+
+## Engcrate instance recovery and validation incident
+
+On 2026-12-27 (local time), the ShVautt working directory no longer contained its local `.engcrate/instance.json` marker or root `.gitignore`. The original instance identity was recovered from earlier recorded evidence and restored locally:
+
+- Instance ID: `88d5f8da-7ea9-474e-86f5-613515d5ad60`.
+- Original marker creation timestamp: `2026-12-27T19:21:52.916586562Z`.
+- The root `.gitignore` was restored from the official Engcrate instance template.
+- `engcrate instance register "$HOME/ShVautt" --label ShVautt` succeeded.
+- `engcrate instance current` resolved the original instance through the nearest ancestor marker.
+- `engcrate doctor --json` reported `healthy: true`, a valid global registry and two valid instance entries.
+
+The second registry entry, `~/ShVautt/--help` (instance ID `b8398502-6edb-408d-9850-88e184ee1446`), was created when `engcrate init --help` was mistakenly treated as a help query. This CLI does not support that subcommand form; it interpreted `--help` as a destination path and initialized a real instance. The entry and directory were deliberately preserved pending explicit approval to remove them.
+
+The cause of the original `.engcrate` and `.gitignore` disappearance remains unknown. The available shell history, Git state and registry evidence did not establish a responsible command or process. Do not attribute the loss to Git checkout/reset/clean or another cleanup operation without new evidence.
+
+The first `engcrate validate` after recovery checked seven Markdown files and found one schema error in `notes/manual-portability-ci.md`: its `created_at` and `updated_at` values were date-only strings, while the official Engcrate document schema requires RFC 3339 date-time values. The note's original creation time was not available; its date was normalized to `2026-12-27T00:00:00Z` rather than inventing a time of day. Its update timestamp was set to the actual correction time. The validation failure is not evidence of corruption in the instance registry.
+
+The local `.engcrate` marker, `.gitignore` and accidental `--help/` directory are instance-local artifacts and must not be committed as repository content. The incident is not closed until the corrected Markdown passes `engcrate validate` and the local Git status is reviewed.
+
+Prevention:
+- Consult the installed CLI's actual command documentation/source before assuming conventional `--help` support on a subcommand.
+- Do not infer the cause of missing local metadata from a later Git operation without evidence.
+- Preserve the original instance UUID and creation timestamp when recovering a marker from authoritative records.
+- Run `engcrate doctor` and `engcrate validate` after restoring instance metadata; treat registry health and document-schema validation as separate checks.

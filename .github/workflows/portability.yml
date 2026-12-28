@@ -83,7 +83,7 @@ jobs:
               {
                   if [ "$TARGET" = debian ]; then
                       apt-get update || return 1
-                      apt-get install -y --no-install-recommends bash posh devscripts || return 1
+                      apt-get install -y --no-install-recommends bash posh devscripts procps || return 1
                       /bin/sh experiments/posix-shell-baseline/tests/run.sh
                   else
                       run_native_shell

@@ -275,3 +275,28 @@ Immediately before creating these files, the previous 19-test suite passed Docke
 ### Batch 6 initial verification failure and correction
 
 The first seven-context run of the 21-test source revision produced 140/147 runtime passes and 7/147 runtime failures; syntax passed 147/147. Each context failed only at `shell printf format reuse`. The expected-output fixture used `printf '%s\\n'` even though the tested format string `%s:%d;` emits no final newline. This was a test-oracle defect, not a shell portability difference. The expected fixture was corrected to use `printf '%s' 'one:1;two:2;'`, matching the command's exact output boundary. The correction was published in commit `19954ae367473a7ad08b4f5673c2e86e2c662d69`. The corrected source revision subsequently passed all seven contexts: 147/147 runtime and 147/147 syntax checks, with zero failures. The initial failed run remains historical evidence for the superseded test fixture.
+
+
+## First GitHub Actions portability run
+
+Workflow run: [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147), dispatched on `main` with all eight targets and both suites.
+
+| Target | Shell suite | Utility suite | Job |
+|---|---|---|---|
+| Debian Trixie | 29/30 runtime; 30/30 syntax | 21/21 runtime; 21/21 syntax | Failed |
+| Alpine | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| BusyBox | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| Void glibc | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| Void musl | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| FreeBSD | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| OpenBSD | 10/10 runtime; 10/10 syntax | 21/21 runtime; 21/21 syntax | Passed |
+| NetBSD | 10/10 runtime; 10/10 syntax | 20/21 runtime; 21/21 syntax | Failed |
+
+Six of eight jobs passed both suites. The two failures were isolated:
+
+- Debian POSH could not find the external `kill` utility in `traps.sh`. Dash and Bash POSIX mode passed that test. The Debian container installed Bash, POSH and devscripts but omitted the package providing the external `kill` command. The workflow now adds `procps`; the test itself is unchanged.
+- NetBSD passed all ten shell tests and all utility syntax checks. Its only utility runtime failure was the shell builtin `pwd -L` assertion in `pwd.sh`. NetBSD's current `sh(1)` documentation explicitly states that its builtin `cd` does not support logical `-L` behavior and caches an almost-absolute path. The original test entered a symlink using `cd` and then assumed that the shell retained that logical path. That assumption coupled `pwd` testing to a separate `cd` implementation detail.
+
+The `pwd.sh` correction starts a fresh instance of the selected test shell with a valid logical `PWD` that resolves to the current directory. It then checks builtin `pwd -L` and the default builtin mode independently of the preceding `cd`. The external `pwd -L` check receives the same explicit `PWD`. Physical-mode checks remain unchanged in meaning. No POSIX expectation was weakened; the test now isolates the behavior it claims to measure.
+
+The first run is exploratory evidence only. It does not establish BSD compatibility or universal POSIX conformance. The corrections require a new manual workflow run before their effectiveness can be claimed.
