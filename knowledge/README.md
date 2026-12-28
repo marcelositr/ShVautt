@@ -1,41 +1,54 @@
-# ShVautt Knowledge Base
+# Portable POSIX Engineering Knowledge Base
 
-This directory is the agent-oriented knowledge layer for the ShVautt engineering laboratory.
+This directory is a self-contained reference for engineering portable Unix software, with emphasis on POSIX shell and utilities.
 
-It exists to preserve working context across conversations, sessions and AI agents. It is an index and synthesis layer, not a replacement for source code, experiment artifacts, test plans, evidence, accepted decisions or the repository's root instructions.
+Its purpose is to preserve reusable technical knowledge, test methods, portability findings and lessons from previous investigations so that future POSIX work does not repeat avoidable mistakes.
+
+It is intentionally independent of any particular repository, project, laboratory, note-taking tool or development environment. Do not add project-specific status, repository paths, internal identifiers or administrative history here.
 
 ## Start here
 
-1. [Agent context](AGENT-CONTEXT.md): mandatory working rules and safety constraints.
-2. [Project map](PROJECT-MAP.md): repository layout and authoritative record locations.
-3. [Workflow](WORKFLOW.md): approved engineering process.
-4. [Decisions](DECISIONS.md): accepted engineering decisions.
-5. [Experiments](EXPERIMENTS.md): experiment summaries and evidence boundaries.
-6. [Lessons](LESSONS.md): failures, causes, corrections and prevention.
-7. [Current state](CURRENT-STATE.md): latest verified state and unresolved work.
+1. [Agent context](AGENT-CONTEXT.md): how to use this knowledge safely and accurately.
+2. [Engineering principles](DECISIONS.md): consolidated technical rules for portable shell and utility use.
+3. [Workflow](WORKFLOW.md): a repeatable method for investigating and validating portability.
+4. [Experiments and evidence](EXPERIMENTS.md): historical test baselines and their exact limits.
+5. [Lessons](LESSONS.md): recurring test-design, shell and utility pitfalls.
+6. [Knowledge map](PROJECT-MAP.md): structure and responsibilities of these documents.
+7. [Current state](CURRENT-STATE.md): coverage, known open questions and maintenance status.
 
-## Source-of-truth hierarchy
+## Scope
 
-When records differ, use this order:
+The primary scope is:
 
-1. Current repository contents and executable source/tests.
-2. Accepted decision records and experiment records in their canonical locations.
-3. Current project state and supporting notes.
-4. This knowledge directory, which summarizes and links to those records.
-5. Conversation recollections or agent memory.
+- POSIX shell language and portable `/bin/sh` scripting.
+- POSIX command-line utilities and their specified interfaces.
+- Differences between shell builtins and external utilities.
+- Test design for stdout, stderr, exit status and side effects.
+- Reproducible portability investigations across independent implementations.
+- Careful interpretation of standards, implementation behavior and test evidence.
 
-This directory must never silently override a canonical record. Correct the canonical record first when it is wrong, then update this summary.
+Bash, GNU, BusyBox, BSD and other implementation-specific behavior may be discussed as comparisons. Such behavior must be labeled and must not be presented as portable POSIX behavior unless the applicable specification supports that conclusion.
 
-## Maintenance rules
+## Authority and evidence
 
-- Update this knowledge base when a decision, experiment result, workflow rule or important lesson changes.
-- Keep historical results labeled with the exact revision/scope they describe.
-- Distinguish verified evidence, interpretation, assumptions and open questions.
-- Never invent missing dates, outputs, commits, test results or approvals.
-- Prefer links to canonical records over copying long technical content.
-- Do not claim a task is complete while relevant code, tests, evidence and documentation disagree.
-- Preserve failed and inconclusive results; they are part of the laboratory record.
+Use the applicable POSIX specification as the normative source for conformance claims. Identify the edition and relevant utility or shell-language section.
 
-## Project identity
+Implementation manuals and release documentation provide implementation-specific evidence. Executed tests provide observations for the exact versions, environments and inputs tested. Neither a test result nor this knowledge base replaces the normative specification.
 
-ShVautt is the user's single engineering laboratory and single working repository. All laboratory source, experiments, decisions, documentation, tests and evidence belong here. Engcrate may be used as a local documentation-management tool, but it is not a separate ShVautt laboratory or the source of truth.
+When evidence conflicts:
+
+1. Re-check the applicable normative text.
+2. Verify the test oracle and test harness independently.
+3. Reproduce the behavior with controlled inputs and environment.
+4. Record the observation separately from its interpretation.
+5. Leave the result unclassified when the evidence is insufficient.
+
+## Maintenance
+
+- Keep the material project-independent and portable between repositories.
+- Preserve useful historical findings, but label their exact scope and date.
+- Never turn a single implementation observation into a universal rule.
+- Never classify an implementation as non-conforming until the normative requirement and test are both verified.
+- Record test defects as test defects, not implementation failures.
+- Update related documents together when a principle, finding or open question changes.
+- Prefer concise reusable rules over a chronological diary.
