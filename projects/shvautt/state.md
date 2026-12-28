@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: ShVautt
 type: project-state
-updated_at: 2026-12-28T00:14:51.651Z
+updated_at: 2026-12-28T00:58:51.449Z
 ---
 
 # ShVautt
@@ -141,6 +141,6 @@ Batch 6 initial verification found a test-oracle defect: 140/147 runtime checks 
 
 ## Manual Portability CI
 
-The manual portability workflow and its required test suites are staged on clean integration branch `ci/manual-portability-mainline`, based directly on `main`. The branch adds the workflow, the existing ten-test POSIX shell baseline, the existing 21-test POSIX utility baseline, and their relevant experiment records. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is generated from the selected target and limited to one concurrent job. The workflow has no automatic push, pull-request or scheduled trigger.
+The manual portability workflow and its required test suites are integrated into `main` by PR #2, squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. The integration adds the workflow, the existing ten-test POSIX shell baseline, the existing 21-test POSIX utility baseline, and their relevant experiment records. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is generated from the selected target and limited to one concurrent job. The workflow has no automatic push, pull-request or scheduled trigger.
 
-The branch is not yet merged into `main` and the workflow has not been executed by GitHub Actions. Its first execution is required to validate image availability, VMActions VM setup, package prerequisites and actual test behavior. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+GitHub reports the workflow as active on the default branch. It has not yet been executed by GitHub Actions, so image availability, VMActions VM setup, package prerequisites and actual test behavior remain unverified. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
