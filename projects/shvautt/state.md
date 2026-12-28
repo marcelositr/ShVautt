@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: ShVautt
 type: project-state
-updated_at: 2026-12-28T12:03:54Z
+updated_at: 2026-12-28T12:18:10.916Z
 ---
 
 # ShVautt
@@ -42,7 +42,7 @@ The initial false-positive stderr test and the runner's handling of missing prer
 
 ## Completed experiment: POSIX Utility Portability Baseline
 
-The second experiment completed its documented Linux utility baseline. The audit-corrected nine-test revision passed its complete local and Docker matrix. Batch 3's 13-test revision passed 91/91 runtime and 91/91 syntax checks; batch 4's 16-test revision passed 112/112 in each category; batch 5's corrected 19-test revision passed 133/133 in each category; and batch 6's corrected 21-test revision passed all seven contexts: **147/147 runtime and 147/147 syntax checks**, with zero failures. The user confirmed that the local branch `experiment/utility-batch-6-builtins` was synchronized with its remote at `dceaa70`, the working tree was clean, and `engcrate validate` passed for six Markdown files. The experiment is closed for its documented scope, without claiming universal POSIX compliance or BSD compatibility.
+The second experiment's original seven-context Linux utility matrix is verified: the corrected batch 6 revision passed **147/147 runtime and 147/147 syntax checks**, with zero failures. This remains the historical matrix result for that source revision. A later supplemental local run across four shell invocation contexts produced 83/84 runtime passes and 84/84 syntax passes; POSH had one runtime discrepancy in `pwd.sh`, documented below and in the experiment record. The original matrix is complete, but the supplemental POSH observation remains unclassified pending comparison with POSIX.1-2024. No universal POSIX compliance or BSD compatibility claim is made.
 
 The initial candidate inventory and test plan are documented under `experiments/posix-utility-portability-baseline/`.
 
@@ -117,7 +117,7 @@ These results apply only to the documented test suite and tested environments. T
 
 The audit correction to `tr.sh` is complete. The combined `tr -ds` test now provides repeated spaces after deletion, requiring squeeze to reduce them. The corrected nine-test suite passed in all seven contexts: 63/63 runtime and 63/63 syntax checks, with zero failures.
 
-The POSIX utility records include specification links for all 21 implemented utilities and standardized reproduction commands. The corrected batch 5 19-test revision passed 133/133 runtime and 133/133 syntax checks across seven contexts. The corrected batch 6 21-test revision passed 147/147 runtime and 147/147 syntax checks across seven contexts, with zero failures. Immediately before batch 4, the previous 13-test suite passed the required three-Docker pre-validation (39/39 runtime and 39/39 syntax). The 13-test 91/91 and nine-test 63/63 matrices remain historical evidence for their respective source revisions. Raw stdout/stderr logs were not retained as repository artifacts; the commands in the experiment records are reproducibility instructions.
+The POSIX utility records include specification links for all 21 implemented utilities and standardized reproduction commands. The corrected batch 5 19-test revision passed 133/133 runtime and 133/133 syntax checks across seven contexts. The corrected batch 6 21-test revision passed 147/147 runtime and 147/147 syntax checks across seven contexts, with zero failures. A later supplemental local verification of the same 21-test suite passed 21/21 runtime under local `/bin/sh` (Dash), explicit Dash and Bash POSIX mode, and 20/21 under POSH; syntax passed 21/21 in all four contexts. The POSH failure was isolated to `pwd.sh`: POSH rewrote `PWD` from the logical symlink path to its physical path on startup, after which builtin `pwd -L` returned the physical path; external `/bin/pwd -L` returned the logical path. This is an observed behavior, not yet classified as a POSIX violation or a test defect. The 13-test 91/91 and nine-test 63/63 matrices remain historical evidence for their respective source revisions. Raw stdout/stderr logs were not retained as repository artifacts; the commands in the experiment records are reproduction instructions.
 
 The POSIX Shell Baseline runner's executable mode is `100755`. Its deliberate missing-prerequisite failure path is verified for all four mandatory tools. The task is closed within the documented Linux test scope.
 
@@ -143,18 +143,18 @@ Batch 6 initial verification found a test-oracle defect: 140/147 runtime checks 
 
 The manual portability workflow and its required test suites are integrated into `main` by PR #2, squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. The integration adds the workflow, the existing ten-test POSIX shell baseline, the existing 21-test POSIX utility baseline, and their relevant experiment records. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is generated from the selected target and limited to one concurrent job. The workflow has no automatic push, pull-request or scheduled trigger.
 
-GitHub reports the workflow as active on the default branch. Its first all-target, both-suite execution is recorded below; the initial run exposed two isolated failures that are being corrected and require a fresh run. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+GitHub reports the workflow as active on the default branch. Initial run #5 exposed two isolated issues; both corrections were subsequently verified by successful run #6 and integrated into `main` by PR #4. Debian runs the full existing multi-shell shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. The CI utility suite does not run under POSH; the later local POSH utility verification is separate evidence documented below and in the experiment record. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
 
 
 ### First manual portability CI execution
 
 Workflow run [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147) executed all eight targets with both suites. Six jobs passed: Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD and OpenBSD.
 
-Debian passed all 30 shell syntax checks and all 21 utility runtime/syntax checks, but POSH had one runtime failure in `traps.sh`: the external `kill` utility was absent. Dash and Bash POSIX mode passed. The workflow package list is being corrected to install `procps`.
+Debian passed all 30 shell syntax checks and all 21 utility runtime/syntax checks, but POSH had one runtime failure in `traps.sh`: the external `kill` utility was absent. Dash and Bash POSIX mode passed. The workflow package list was corrected to install `procps`; the correction was verified in successful run #6.
 
-NetBSD passed all ten shell runtime/syntax checks and all 21 utility syntax checks, but had one utility runtime failure in `pwd.sh`. The test incorrectly assumed that NetBSD `sh`'s builtin `cd` retained a logical symlink path. NetBSD's manual documents that its builtin `cd` does not support `-L`. The test is being revised to initialize a fresh selected shell with a valid logical `PWD`, isolating builtin and external `pwd -L` from `cd` behavior.
+NetBSD passed all ten shell runtime/syntax checks and all 21 utility syntax checks, but had one utility runtime failure in `pwd.sh`. The test incorrectly assumed that NetBSD `sh`'s builtin `cd` retained a logical symlink path. NetBSD's manual documents that its builtin `cd` does not support `-L`. The test was revised to initialize a fresh selected shell with a valid logical `PWD`, isolating builtin and external `pwd -L` from `cd` behavior; the correction was verified in successful run #6.
 
-The first run is exploratory evidence only. No compatibility claim is made. The workflow and test corrections require a new manual run before the matrix can be considered verified.
+Run #5 is historical exploratory evidence for the pre-correction revision. Run #6 subsequently verified the corrected workflow across all eight targets; no general compatibility claim is made.
 
 
 ### Assistant-side smoke-check limitation
@@ -195,3 +195,20 @@ PR #4 was merged into `main` using squash merge commit `d575229ef447343b78e06796
 The successful manual workflow execution was [run #6](https://github.com/marcelositr/ShVautt/actions/runs/52288958317), on the PR branch at revision `70b8947e192921aaf8ba4c34bf8f23b85768adbd`. All eight target jobs passed: Debian Trixie, Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD. Debian reported 30/30 shell runtime, 30/30 shell syntax and 11/11 static checks, plus 21/21 utility runtime and 21/21 utility syntax checks. NetBSD reported 10/10 shell runtime and syntax, plus 21/21 utility runtime and syntax. The other six target jobs also completed successfully.
 
 Run #7 (ID `52289957961`) was cancelled and is not counted as a test result. Run #6 is the successful full-matrix evidence. BSD results remain exploratory evidence for the tested revisions and environments, not a general compatibility claim.
+
+
+## Supplemental local POSH utility verification
+
+After the successful seven-context batch 6 matrix and manual CI run #6, the user supplied a separate local verification of the 21-test utility suite across four shell invocation contexts:
+
+| Context | Runtime | Syntax |
+|---|---:|---:|
+| Local `/bin/sh` (Dash) | 21/21 | 21/21 |
+| Explicit Dash | 21/21 | 21/21 |
+| POSH | 20/21 | 21/21 |
+| Bash POSIX mode | 21/21 | 21/21 |
+| **Total** | **83/84** | **84/84** |
+
+The sole runtime failure occurred in POSH at `pwd.sh`. POSH rewrote `PWD` from the logical symlink path to the physical path during shell startup. Consequently, builtin `pwd -L` returned the physical path, while external `/bin/pwd -L` returned the logical path. The syntax checks passed in all four contexts.
+
+Classification: **observed, unclassified**. The evidence does not yet establish whether this is POSH-specific startup behavior permitted by POSIX, a POSH defect, or a test assumption that needs refinement. Do not weaken the test or label POSH non-conforming before comparing the behavior with the applicable POSIX.1-2024 shell and `pwd` requirements. This supplemental local run is not part of GitHub Actions run #6 and does not change its successful result.
