@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: Manual Portability CI
 type: project-note
-updated_at: 2026-12-28T01:56:32Z
+updated_at: 2026-12-28T12:03:54Z
 ---
 
 # Manual Portability CI
@@ -69,3 +69,14 @@ The proposed corrections are limited to installing Debian's `procps` prerequisit
 ## Validation process note
 
 A limited assistant-container smoke check of the revised `pwd.sh` passed under the container-provided `/bin/sh` and Bash POSIX mode. The assistant container did not have Docker, so this was not the required Docker pre-validation. The smoke check was performed before that required pre-validation, which is a workflow-order deviation. No user-local files or repository files were created during the smoke check. Before any further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone with each image's native `/bin/sh`. This assistant-side smoke check must not be counted as Docker, NetBSD or CI evidence.
+
+
+## Successful correction verification
+
+The corrected revision was verified by [manual workflow run #6](https://github.com/marcelositr/ShVautt/actions/runs/52288958317), against branch revision `70b8947e192921aaf8ba4c34bf8f23b85768adbd`. All eight jobs passed: Debian Trixie, Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD.
+
+Debian passed 30/30 shell runtime checks, 30/30 shell syntax checks and 11/11 static checks; its utility suite passed 21/21 runtime and 21/21 syntax checks. NetBSD passed 10/10 shell runtime and syntax checks and 21/21 utility runtime and syntax checks. The other six target jobs also passed. This verifies both corrections: installing Debian's `procps` prerequisite resolves the POSH `kill` failure, and the revised `pwd.sh` passes on NetBSD.
+
+Run #7 (ID `52289957961`) was cancelled and is not a failure of the test matrix. PR #4 was subsequently squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD results remain exploratory and do not establish general BSD compatibility.
+
+The earlier run #5 results and the assistant-side smoke-check process deviation above are retained as historical records; they are superseded as the latest CI status by successful run #6. The workflow remains manual-only.

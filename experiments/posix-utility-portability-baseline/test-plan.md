@@ -438,7 +438,7 @@ The first GitHub Actions run (#5, all eight targets, both suites) exposed two is
 
 ### Debian POSH `kill` prerequisite
 
-Dash and Bash POSIX mode passed `traps.sh`, but POSH reported `kill: not found`. The test invokes the POSIX `kill` utility to deliver `TERM` to its own process. The disposable Debian image installed Bash, POSH and devscripts but did not install the package providing the external utility. The workflow now installs `procps` in addition to the existing packages. The test is unchanged. Reverification is required.
+Dash and Bash POSIX mode passed `traps.sh`, but POSH reported `kill: not found`. The test invokes the POSIX `kill` utility to deliver `TERM` to its own process. The disposable Debian image installed Bash, POSH and devscripts but did not install the package providing the external utility. The workflow now installs `procps` in addition to the existing packages. The test is unchanged. This correction was subsequently verified in successful manual run #6, recorded below.
 
 ### NetBSD shell builtin `pwd -L`
 
@@ -446,4 +446,13 @@ The initial test changed into a symbolic-link path with `cd` and then expected t
 
 The corrected test starts a fresh instance of the selected test shell with `PWD` explicitly set to the valid logical symlink path while its working directory is the corresponding physical directory. It checks builtin `pwd -L` and the default builtin mode in that child shell. The external `pwd -L` receives the same explicit `PWD`. The physical `pwd -P` assertions remain in place. This preserves the POSIX logical-path expectation while removing the unrelated dependency on how the preceding shell's `cd` command updates `PWD`.
 
-The initial GitHub Actions run reported Debian shell 29/30 runtime and 30/30 syntax, Debian utilities 21/21 runtime and syntax, NetBSD shell 10/10 runtime and syntax, and NetBSD utilities 20/21 runtime and 21/21 syntax. These are historical results for the pre-correction revision. The corrected tests must be rerun before any updated result is recorded.
+The initial GitHub Actions run reported Debian shell 29/30 runtime and 30/30 syntax, Debian utilities 21/21 runtime and syntax, NetBSD shell 10/10 runtime and syntax, and NetBSD utilities 20/21 runtime and 21/21 syntax. These are historical results for the pre-correction revision. The corrected tests were subsequently rerun successfully in manual run #6, recorded below.
+
+
+## Manual CI follow-up: corrected revision passed
+
+The corrected workflow and tests were verified by [manual run #6](https://github.com/marcelositr/ShVautt/actions/runs/52288958317), on revision `70b8947e192921aaf8ba4c34bf8f23b85768adbd`. All eight targets passed: Debian Trixie, Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD.
+
+Debian passed shell 30/30 runtime, 30/30 syntax and 11/11 static checks, plus utilities 21/21 runtime and 21/21 syntax. NetBSD passed shell 10/10 runtime and syntax and utilities 21/21 runtime and syntax. The other six targets also passed. Run #7 (ID `52289957961`) was cancelled and is not counted as a failed test run.
+
+PR #4, containing the `procps` workflow prerequisite and the corrected `pwd.sh` logical-`PWD` setup, was squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD outcomes remain exploratory; no general BSD compatibility claim is made. Earlier run #5 failures remain historical evidence for the pre-correction revision.

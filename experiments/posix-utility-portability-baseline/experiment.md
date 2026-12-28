@@ -299,4 +299,13 @@ Six of eight jobs passed both suites. The two failures were isolated:
 
 The `pwd.sh` correction starts a fresh instance of the selected test shell with a valid logical `PWD` that resolves to the current directory. It then checks builtin `pwd -L` and the default builtin mode independently of the preceding `cd`. The external `pwd -L` check receives the same explicit `PWD`. Physical-mode checks remain unchanged in meaning. No POSIX expectation was weakened; the test now isolates the behavior it claims to measure.
 
-The first run is exploratory evidence only. It does not establish BSD compatibility or universal POSIX conformance. The corrections require a new manual workflow run before their effectiveness can be claimed.
+At the time of this initial record, a new manual workflow run was still required. That follow-up was completed successfully in run #6, recorded below. The initial run remains historical evidence only and does not establish BSD compatibility or universal POSIX conformance.
+
+
+## Manual CI correction: successful eight-target verification
+
+The corrections proposed after run #5 were verified by [workflow run #6](https://github.com/marcelositr/ShVautt/actions/runs/52288958317), executed on revision `70b8947e192921aaf8ba4c34bf8f23b85768adbd`. All eight target jobs passed: Debian Trixie, Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD.
+
+Debian results: shell 30/30 runtime, 30/30 syntax, 11/11 static; utilities 21/21 runtime and 21/21 syntax. NetBSD results: shell 10/10 runtime and syntax; utilities 21/21 runtime and syntax. The other six target jobs also passed. Thus the Debian `procps` prerequisite and the isolated logical-`PWD` test correction both passed the complete selected matrix.
+
+Run #7 (ID `52289957961`) was cancelled and is not a test failure. PR #4 was subsequently squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD results remain exploratory evidence only; this run does not establish general BSD compatibility. The workflow remains manual-only.

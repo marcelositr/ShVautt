@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: ShVautt
 type: project-state
-updated_at: 2026-12-28T01:56:32Z
+updated_at: 2026-12-28T12:03:54Z
 ---
 
 # ShVautt
@@ -186,3 +186,12 @@ Prevention:
 - Do not infer the cause of missing local metadata from a later Git operation without evidence.
 - Preserve the original instance UUID and creation timestamp when recovering a marker from authoritative records.
 - Run `engcrate doctor` and `engcrate validate` after restoring instance metadata; treat registry health and document-schema validation as separate checks.
+
+
+## Manual Portability CI: corrected matrix verified and integrated
+
+PR #4 was merged into `main` using squash merge commit `d575229ef447343b78e0679631edc180048e02cb`. The merge integrates the Debian `procps` prerequisite and the isolated logical-`PWD` setup in `pwd.sh`.
+
+The successful manual workflow execution was [run #6](https://github.com/marcelositr/ShVautt/actions/runs/52288958317), on the PR branch at revision `70b8947e192921aaf8ba4c34bf8f23b85768adbd`. All eight target jobs passed: Debian Trixie, Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD. Debian reported 30/30 shell runtime, 30/30 shell syntax and 11/11 static checks, plus 21/21 utility runtime and 21/21 utility syntax checks. NetBSD reported 10/10 shell runtime and syntax, plus 21/21 utility runtime and syntax. The other six target jobs also completed successfully.
+
+Run #7 (ID `52289957961`) was cancelled and is not counted as a test result. Run #6 is the successful full-matrix evidence. BSD results remain exploratory evidence for the tested revisions and environments, not a general compatibility claim.
