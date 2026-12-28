@@ -5,14 +5,14 @@ project: shvautt
 schema_version: 1
 title: Manual Portability CI
 type: project-note
-updated_at: 2026-12-28T12:03:54Z
+updated_at: 2026-12-28T12:18:10.916Z
 ---
 
 # Manual Portability CI
 
 ## Status
 
-The workflow and both existing test suites, together with their relevant experiment records, were integrated into `main` by PR #2 using squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. GitHub reports the workflow as active on the default branch. Its first all-target execution is complete; six jobs passed and two exposed isolated issues now under correction. No broad portability claim is made.
+The workflow and both existing test suites, together with their relevant experiment records, were integrated into `main` by PR #2 using squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. GitHub reports the workflow as active on the default branch. Initial run #5 exposed two isolated issues; both corrections were subsequently verified by successful run #6 and integrated into `main` by PR #4. No broad portability claim is made.
 
 ## Workflow
 
@@ -49,10 +49,10 @@ Linux containers run sequentially within a single matrix job. BSD targets use th
 - The utility suite invokes the existing 21-test runner with `TEST_SHELL=/bin/sh`.
 - Debian runs the existing shell runner, including its Dash, POSH, Bash POSIX and checkbashisms checks. The required packages are installed inside the disposable Debian container.
 - Other targets run the ten existing shell test scripts individually with their native `/bin/sh`, including syntax checks. The existing multi-shell runner is not invoked there because its Dash/POSH/Bash/checkbashisms prerequisites are not part of those environments.
-- The initial run led to a targeted correction in the existing `pwd.sh` test; its POSIX expectation is preserved while the unrelated `cd` dependency is removed. The Debian workflow package list is also being corrected to provide the external `kill` utility.
+- Initial run #5 led to a targeted correction in the existing `pwd.sh` test; its POSIX expectation was preserved while the unrelated `cd` dependency was removed. The Debian workflow package list was also corrected to provide the external `kill` utility. Both changes passed run #6.
 - BSD execution is an initial exploratory baseline. It does not establish BSD compatibility or conformance; failures and unsupported assumptions must be evaluated and recorded before any claim is made.
 - First actual execution: workflow run [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147). Alpine, BusyBox, Void glibc, Void musl, FreeBSD and OpenBSD passed both suites. Debian failed one POSH runtime case because external `kill` was absent; NetBSD failed one `pwd.sh` runtime assertion because the test assumed its builtin `cd` retained a logical symlink path. Debian passed 30/30 shell syntax checks and 21/21 utility runtime/syntax checks. NetBSD passed 10/10 shell runtime/syntax checks and 21/21 utility syntax checks.
-- The Debian workflow now installs `procps`. The `pwd.sh` test now initializes a fresh selected shell with an explicit valid logical `PWD`, separating `pwd -L` from NetBSD's documented `cd` behavior. These corrections have not yet been verified by a subsequent workflow run.
+- The Debian workflow installs `procps`. The `pwd.sh` test initializes a fresh selected shell with an explicit valid logical `PWD`, separating `pwd -L` from NetBSD's documented `cd` behavior. Both corrections were verified in successful run #6.
 
 ## Activation
 
@@ -63,7 +63,7 @@ GitHub requires a `workflow_dispatch` workflow to exist on the repository's defa
 
 Run #5 exercised all eight targets sequentially with both suites. Six of eight jobs passed. Debian's only failure was POSH's missing external `kill` command in `traps.sh`; its shell syntax and utility suites passed, and Dash/Bash POSIX runtime tests passed. NetBSD's shell suite passed, as did utility syntax, with one runtime failure in `pwd.sh`. The original assertion assumed `cd` preserved a logical symlink path, while NetBSD documents that its builtin `cd` does not implement `-L`.
 
-The proposed corrections are limited to installing Debian's `procps` prerequisite and isolating the logical `PWD` input used to test builtin/external `pwd -L`. A subsequent manual run is required before recording either correction as successful.
+The corrections were limited to installing Debian's `procps` prerequisite and isolating the logical `PWD` input used to test builtin/external `pwd -L`; both were verified in successful run #6.
 
 
 ## Validation process note
@@ -80,3 +80,10 @@ Debian passed 30/30 shell runtime checks, 30/30 shell syntax checks and 11/11 st
 Run #7 (ID `52289957961`) was cancelled and is not a failure of the test matrix. PR #4 was subsequently squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD results remain exploratory and do not establish general BSD compatibility.
 
 The earlier run #5 results and the assistant-side smoke-check process deviation above are retained as historical records; they are superseded as the latest CI status by successful run #6. The workflow remains manual-only.
+
+
+## Scope distinction: CI and supplemental local POSH run
+
+Manual CI run #6 tested the utility suite under each target's native `/bin/sh`. Debian's multi-shell checks (Dash, POSH and Bash POSIX mode) apply to the POSIX shell baseline; the utility suite is not run under POSH by that workflow. A later, separate local run of the utility suite under POSH produced 20/21 runtime passes and 21/21 syntax passes, with the only failure in `pwd.sh`. POSH rewrote `PWD` from the logical symlink path to the physical path during startup; builtin `pwd -L` returned the physical path while external `/bin/pwd -L` returned the logical path.
+
+That local observation is documented and remains unclassified in `experiments/posix-utility-portability-baseline/experiment.md`. It is not a CI failure and does not alter the successful run #6 result. POSIX.1-2024 analysis is required before deciding whether this is a permitted implementation difference, an implementation defect or a test setup issue.
