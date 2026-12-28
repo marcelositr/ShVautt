@@ -12,13 +12,13 @@ updated_at: 2026-12-27
 
 ## Status
 
-A clean integration branch, `ci/manual-portability-mainline`, is based directly on `main`. It contains the workflow, both existing test suites and their relevant experiment records. The workflow has not yet been merged into `main` or executed by GitHub Actions. No portability result is claimed from this workflow yet.
+The workflow and both existing test suites, together with their relevant experiment records, were integrated into `main` by PR #2 using squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. GitHub reports the workflow as active on the default branch. It has not yet been executed by GitHub Actions. No portability result is claimed from this workflow yet.
 
 ## Workflow
 
 File: `.github/workflows/portability.yml`
 
-The integration branch also carries the 10-test POSIX shell baseline and the 21-test POSIX utility baseline required by the workflow. Their original test contents and expected results are preserved.
+The integration includes the 10-test POSIX shell baseline and the 21-test POSIX utility baseline required by the workflow. Their original test contents and expected results are preserved.
 
 The workflow is triggered exclusively by `workflow_dispatch`. It has no `push`, `pull_request` or scheduled trigger.
 
@@ -55,4 +55,4 @@ Linux containers run sequentially within a single matrix job. BSD targets use th
 
 ## Activation
 
-GitHub requires a `workflow_dispatch` workflow to exist on the repository's default branch before it can be dispatched from the Actions interface. The clean integration branch must be reviewed and merged through the normal pull-request process before the manual workflow becomes available from GitHub Actions.
+GitHub requires a `workflow_dispatch` workflow to exist on the repository's default branch before it can be dispatched from the Actions interface. This workflow is now present and active on `main`; it can be started manually from the repository's Actions page.
