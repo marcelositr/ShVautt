@@ -13,7 +13,7 @@
 | `projects/shvautt/state.md` | Current project state and summarized progress | Canonical project-state record |
 | `projects/shvautt/decisions/` | Accepted engineering decisions | Canonical decision records |
 | `projects/shvautt/notes/` | Lessons, operational notes and supporting records | Canonical project notes |
-| `experiments/` | Experiment definitions, test plans, scripts and records | Canonical experiment artifacts |
+| `experiments/` | Experiment test scripts, plans and records | Canonical experiment artifacts |
 | `knowledge/` | Agent-oriented context and navigation | Derived summary; never overrides canonical records |
 | `.github/workflows/` | GitHub Actions workflows | Executable CI configuration |
 
@@ -23,14 +23,22 @@
 - `projects/shvautt/decisions/experiment-lifecycle.md`
 - `projects/shvautt/decisions/posix-shell-engineering-rules.md`
 
-## Known experiment locations
+## Experiment 001: POSIX Shell Portability Baseline
 
-- POSIX Shell Portability Baseline: inspect the current directory name under `experiments/`; its records cover shell behavior, the runner, and the ten focused shell tests.
-- POSIX Utility Portability Baseline: `experiments/posix-utility-portability-baseline/`; contains the 21 utility tests, runner, experiment record and test plan.
+- Test scripts and runner: `experiments/posix-shell-baseline/tests/`.
+- Supporting baseline record: `projects/shvautt/notes/posix-shell-baseline.md`.
+- Test-oracle lesson: `projects/shvautt/notes/lesson-test-redirection-false-positive.md`.
+- Project-level result summary: `projects/shvautt/state.md`.
 
-Use the paths present on the current branch as authoritative. Do not create duplicate experiment directories because a historical note uses a different label.
+The current tree does not contain a separate `experiment.md` or `test-plan.md` in this experiment directory. Do not invent or assume those files exist.
 
-## Important project note
+## Experiment 002: POSIX Utility Portability Baseline
+
+- Experiment record: `experiments/posix-utility-portability-baseline/experiment.md`.
+- Test plan: `experiments/posix-utility-portability-baseline/test-plan.md`.
+- Test scripts and runner: `experiments/posix-utility-portability-baseline/tests/`.
+
+## Important project notes
 
 - `projects/shvautt/notes/lesson-test-redirection-false-positive.md`: test-oracle lesson.
 - `projects/shvautt/notes/manual-portability-ci.md`: manual portability CI design, targets, execution history and limitations.
@@ -42,4 +50,4 @@ Engcrate instance metadata, caches, indexes and local Git state may be ignored o
 
 ## Navigation rule
 
-Before changing an experiment, inspect its own `experiment.md`, `test-plan.md`, runner, tests and related project state. This map is only a starting point.
+Before changing an experiment, inspect its own records, runner, tests and related project state. This map is only a starting point. Use the exact paths on the current branch as authoritative.
