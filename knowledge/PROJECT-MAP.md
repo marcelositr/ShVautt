@@ -1,53 +1,40 @@
-# Project Map
+# Knowledge Map
 
-## Repository role
+This directory is the complete scope of this portable POSIX reference. It does not depend on files or tools outside this directory.
 
-`github.com/marcelositr/ShVautt` is the only ShVautt engineering laboratory and source of truth. Do not create or assume a parallel laboratory repository.
+| File | Responsibility |
+|---|---|
+| `README.md` | Purpose, scope, navigation and evidence authority |
+| `AGENT-CONTEXT.md` | Operating context and review discipline for AI agents |
+| `DECISIONS.md` | Stable engineering principles for portable shell and utilities |
+| `WORKFLOW.md` | Investigation, implementation and verification process |
+| `EXPERIMENTS.md` | Historical portability baselines and evidence limits |
+| `LESSONS.md` | Reusable failure analysis and preventive guidance |
+| `CURRENT-STATE.md` | Coverage, unresolved questions and maintenance state |
+| `PROJECT-MAP.md` | This directory map |
 
-## Important locations
+## Topic boundaries
 
-| Path | Purpose | Authority |
-|---|---|---|
-| `AGENTS.md` | Instructions for AI agents in this repository | Mandatory root instructions |
-| `README.md` | Repository overview | User-maintained; do not modify without request |
-| `projects/shvautt/state.md` | Current project state and summarized progress | Canonical project-state record |
-| `projects/shvautt/decisions/` | Accepted engineering decisions | Canonical decision records |
-| `projects/shvautt/notes/` | Lessons, operational notes and supporting records | Canonical project notes |
-| `experiments/` | Experiment test scripts, plans and records | Canonical experiment artifacts |
-| `knowledge/` | Agent-oriented context and navigation | Derived summary; never overrides canonical records |
-| `.github/workflows/` | GitHub Actions workflows | Executable CI configuration |
+### Shell language
 
-## Accepted decisions
+Covers POSIX shell syntax and semantics, quoting, expansion, functions, parameters, control flow, command substitution, pipelines, redirections, traps and exit status.
 
-- `projects/shvautt/decisions/engineering-workflow.md`
-- `projects/shvautt/decisions/experiment-lifecycle.md`
-- `projects/shvautt/decisions/posix-shell-engineering-rules.md`
+### POSIX utilities
 
-## Experiment 001: POSIX Shell Portability Baseline
+Covers utility interfaces specified by POSIX, including standard input/output behavior, options, operands, diagnostics and status codes. Builtins and external commands must be identified separately.
 
-- Test scripts and runner: `experiments/posix-shell-baseline/tests/`.
-- Supporting baseline record: `projects/shvautt/notes/posix-shell-baseline.md`.
-- Test-oracle lesson: `projects/shvautt/notes/lesson-test-redirection-false-positive.md`.
-- Project-level result summary: `projects/shvautt/state.md`.
+### Portability testing
 
-The current tree does not contain a separate `experiment.md` or `test-plan.md` in this experiment directory. Do not invent or assume those files exist.
+Covers test-oracle design, controlled environments, implementation matrices, prerequisite validation, static analysis and evidence classification.
 
-## Experiment 002: POSIX Utility Portability Baseline
+### Implementation comparisons
 
-- Experiment record: `experiments/posix-utility-portability-baseline/experiment.md`.
-- Test plan: `experiments/posix-utility-portability-baseline/test-plan.md`.
-- Test scripts and runner: `experiments/posix-utility-portability-baseline/tests/`.
+Dash, POSH, Bash POSIX mode, BusyBox ash, GNU utilities and BSD systems may be used as test targets or comparison points. Their behavior must be labeled accurately. A comparison target is not automatically a normative authority.
 
-## Important project notes
+## Reference policy
 
-- `projects/shvautt/notes/lesson-test-redirection-false-positive.md`: test-oracle lesson.
-- `projects/shvautt/notes/manual-portability-ci.md`: manual portability CI design, targets, execution history and limitations.
-- `projects/shvautt/notes/posix-shell-baseline.md`: shell baseline supporting record.
-
-## Local-only operational state
-
-Engcrate instance metadata, caches, indexes and local Git state may be ignored or untracked. They are not automatically part of the remote repository. Do not delete or recreate local instance state based only on this knowledge directory. The user previously reported an accidental local `~/ShVautt/--help` Engcrate instance; preserve it unless the user explicitly authorizes cleanup.
-
-## Navigation rule
-
-Before changing an experiment, inspect its own records, runner, tests and related project state. This map is only a starting point. Use the exact paths on the current branch as authoritative.
+- Link to public normative specifications and implementation manuals when useful.
+- Do not link to private project files or assume a particular repository path.
+- If future material grows beyond this directory, add it only when it remains broadly reusable and update this map.
+- Keep historical experiment descriptions in `EXPERIMENTS.md`; put recurring preventive rules in `LESSONS.md`.
+- Keep stable engineering principles in `DECISIONS.md`; put the process for applying them in `WORKFLOW.md`.
