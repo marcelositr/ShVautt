@@ -155,3 +155,8 @@ Debian passed all 30 shell syntax checks and all 21 utility runtime/syntax check
 NetBSD passed all ten shell runtime/syntax checks and all 21 utility syntax checks, but had one utility runtime failure in `pwd.sh`. The test incorrectly assumed that NetBSD `sh`'s builtin `cd` retained a logical symlink path. NetBSD's manual documents that its builtin `cd` does not support `-L`. The test is being revised to initialize a fresh selected shell with a valid logical `PWD`, isolating builtin and external `pwd -L` from `cd` behavior.
 
 The first run is exploratory evidence only. No compatibility claim is made. The workflow and test corrections require a new manual run before the matrix can be considered verified.
+
+
+### Assistant-side smoke-check limitation
+
+The revised `pwd.sh` passed a limited smoke check under the assistant container's `/bin/sh` and Bash POSIX mode. That check is not Docker or NetBSD evidence. The assistant container did not provide Docker, and the required three-image Docker pre-validation was not performed before this temporary smoke check. This was a workflow-order deviation. No files were created or changed in the user's local environment. Before further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone using each image's native `/bin/sh`; do not treat the assistant-side smoke check as a substitute.

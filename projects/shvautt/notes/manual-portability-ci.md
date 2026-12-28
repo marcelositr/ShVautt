@@ -64,3 +64,8 @@ GitHub requires a `workflow_dispatch` workflow to exist on the repository's defa
 Run #5 exercised all eight targets sequentially with both suites. Six of eight jobs passed. Debian's only failure was POSH's missing external `kill` command in `traps.sh`; its shell syntax and utility suites passed, and Dash/Bash POSIX runtime tests passed. NetBSD's shell suite passed, as did utility syntax, with one runtime failure in `pwd.sh`. The original assertion assumed `cd` preserved a logical symlink path, while NetBSD documents that its builtin `cd` does not implement `-L`.
 
 The proposed corrections are limited to installing Debian's `procps` prerequisite and isolating the logical `PWD` input used to test builtin/external `pwd -L`. A subsequent manual run is required before recording either correction as successful.
+
+
+## Validation process note
+
+A limited assistant-container smoke check of the revised `pwd.sh` passed under the container-provided `/bin/sh` and Bash POSIX mode. The assistant container did not have Docker, so this was not the required Docker pre-validation. The smoke check was performed before that required pre-validation, which is a workflow-order deviation. No user-local files or repository files were created during the smoke check. Before any further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone with each image's native `/bin/sh`. This assistant-side smoke check must not be counted as Docker, NetBSD or CI evidence.
