@@ -1,58 +1,117 @@
-# Engineering Workflow
+# POSIX Engineering and Portability Workflow
 
-This is a concise operational rendering of the accepted decision [Engineering Workflow](../projects/shvautt/decisions/engineering-workflow.md) and [Experiment Lifecycle](../projects/shvautt/decisions/experiment-lifecycle.md). The accepted records take precedence.
+Use this workflow when writing, reviewing or investigating shell scripts and POSIX utility behavior.
 
-## Standard work cycle
+## 1. Define the target
 
-1. **Proposal:** state problem, objective, scope, constraints and expected outcome.
-2. **Planning:** identify approach, dependencies, risks and acceptance criteria.
-3. **Inspection:** read root agent instructions, accepted decisions, current state and all relevant code/tests/docs.
-4. **Preparation:** announce planned files and prepare an isolated branch.
-5. **Execution:** make the smallest coherent change; preserve unrelated content.
-6. **Verification:** run appropriate tests and checks; record commands, environment and results.
-7. **Evaluation:** compare evidence with the objective; separate facts from interpretation and unresolved questions.
-8. **Synchronization:** update source, tests, experiment records, evidence and project state together.
-9. **Review:** inspect the complete diff, consistency and repository status.
-10. **Integration:** commit, push or merge only with explicit owner authorization.
+Before implementation, record:
 
-## Experiment lifecycle
+- The problem and expected behavior.
+- The required POSIX edition.
+- Intended operating systems and architectures.
+- The interpreter and external utility dependencies.
+- Whether the target is strictly POSIX or intentionally uses documented extensions.
+- Acceptance criteria and known exclusions.
 
-Every meaningful experiment follows:
+Do not use the word portable without defining what portability means for the task.
 
-- Definition
-- Hypothesis or investigative question
-- Environment
-- Execution
-- Verification
-- Evaluation
-- Conclusion
+## 2. Read the normative specification
 
-A failed, inconclusive or abandoned experiment is a valid result. Preserve it and explain what it establishes and what it does not.
+For each language feature or utility interface:
 
-## Evidence requirements
+1. Locate the relevant POSIX.1 edition and section.
+2. Read the option, operand, input, output, error and exit-status requirements.
+3. Identify unspecified, implementation-defined and locale-sensitive cases.
+4. Record the expected result before designing the test.
+5. Consult implementation manuals only to explain implementation-specific behavior, not to replace the normative requirement.
 
-Record, as appropriate:
+Useful starting point: [The Open Group Base Specifications, Issue 8 (POSIX.1-2024)](https://pubs.opengroup.org/onlinepubs/9799919799/).
 
-- Operating system, architecture, shell and tool versions.
-- Exact commands and configuration.
-- Test inventory and expected outcomes.
-- Runtime and syntax results separately.
-- Relevant logs or a clear statement that raw logs were not retained.
-- Image identity/digest distinctions where containers are involved.
-- Scope limitations and any deviations from the intended process.
+## 3. Inspect the implementation and environment
 
-Do not count a smoke check as Docker, CI or another platform's evidence. Do not merge results from different source revisions into one total.
+Record the operating system, architecture, shell or utility implementation, version, locale, timezone and relevant environment variables.
 
-## Shell test pre-validation
+Identify whether a command is:
 
-Immediately before creating new executable test files or artifacts, run the existing relevant test suite in these Docker environments using each image's native `/bin/sh`:
+- A shell builtin.
+- An external utility.
+- An applet provided by a multi-call binary.
+- An implementation-specific extension.
 
-- `debian:trixie-slim`
-- `alpine:latest`
-- `busybox:latest`
+Do not infer implementation identity from the command name alone.
 
-Do not create new test files during this pre-validation pause. This requirement supplements, rather than replaces, the normal verification workflow.
+## 4. Design tests before trusting results
 
-## Completion criteria
+For each test, define:
 
-Do not call a phase complete while known inconsistencies remain among implementation, tests, experiment records, evidence, project state and knowledge summaries. Distinguish current results from historical results for earlier revisions.
+- Input and setup.
+- Exact expected stdout.
+- Expected stderr, only when the specification defines it.
+- Expected exit status.
+- Expected filesystem or process side effects.
+- Cleanup requirements.
+- The normative clause supporting the expectation.
+
+Use byte-exact comparisons when whitespace, delimiters or final newlines matter.
+
+For redirections, verify the source file descriptor and the destination independently. For environment tests, account for variables that the shell itself may create or rewrite. For path tests, separate the behavior of `cd`, shell builtin `pwd` and external `pwd`.
+
+## 5. Control the test environment
+
+- Use `LC_ALL=C` when locale behavior is not the subject of the test.
+- Use `TZ=UTC0` for deterministic date-related tests.
+- Use isolated temporary directories and deterministic fixtures.
+- Avoid network access, undeclared packages and host-specific files.
+- Record container image identity and architecture.
+- Keep harness setup and cleanup dependencies separate from the utility under test.
+
+## 6. Validate the harness before the implementation
+
+- Run the existing baseline before changing the suite.
+- Verify that mandatory tools are checked before test execution.
+- Test missing-prerequisite paths deliberately.
+- Ensure a missing tool cannot be counted as a pass or silently skipped.
+- Review each assertion independently; passing output does not prove the oracle is correct.
+- When a test is corrected, rerun the affected test and the complete relevant matrix.
+
+For shell portability, use independent implementations where available, such as Dash, POSH, Bash POSIX mode and BusyBox ash. For utilities, vary userland implementations as well as shells.
+
+## 7. Execute and classify
+
+Classify each result:
+
+- **PASS:** observed behavior matches the normative expectation.
+- **FAIL:** observed behavior contradicts a verified normative requirement and the test oracle is sound.
+- **DIFFERENCE:** implementations differ in a way permitted by the specification or caused by a labeled extension.
+- **UNAVAILABLE:** a required utility, applet or feature is absent.
+- **INCONCLUSIVE:** the test or environment cannot establish the expected behavior.
+
+Do not classify a surprising result before checking both the specification and the test itself.
+
+## 8. Evaluate the matrix honestly
+
+- Count execution contexts and implementation families separately.
+- Do not count multiple invocations of the same shell as independent implementations.
+- Do not treat two BusyBox images as two independent utility implementations.
+- Keep Linux, BSD and other platform results distinct.
+- Keep supplemental observations separate from the original matrix.
+- Attach every total to the exact test inventory and source revision.
+
+## 9. Preserve useful evidence
+
+Record exact commands, versions, environment controls, outputs, failures, corrections and limitations when material.
+
+Preserve the original failure and explain the correction. Do not rewrite history so that a corrected test appears to have passed from the beginning.
+
+## 10. Conclude within the evidence
+
+A conclusion must state:
+
+- What was tested.
+- What passed and failed.
+- Which implementations and versions were involved.
+- What was not tested.
+- Which observations remain unclassified.
+- What the results do not establish.
+
+Never turn a finite test matrix into a claim of universal POSIX compliance.
