@@ -8,6 +8,16 @@ ShVautt is an independent, continuously evolving software engineering laboratory
 
 The laboratory is organized around a single repository. Source code, experiments, tests, technical documentation, decisions, and recorded results live together and evolve under version control.
 
+## Current state
+
+Two experiments are complete for their documented scopes, and a manual portability matrix covers eight targets:
+
+- **POSIX Shell Portability Baseline** (`experiments/posix-shell-baseline/`): ten shell tests passing runtime and syntax checks under Dash, POSH and Bash in POSIX mode, plus native-shell runs in Debian, Alpine and BusyBox images.
+- **POSIX Utility Portability Baseline** (`experiments/posix-utility-portability-baseline/`): twenty-one utility tests, 147/147 runtime and syntax checks across seven Linux contexts.
+- **Manual Portability CI**: a manually triggered workflow with selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets. Run #6 passed all eight targets. BSD results are exploratory evidence for the tested revisions, not compatibility claims.
+
+This repository is also an Engcrate instance: current state in `projects/shvautt/state.md`, accepted decisions in `projects/shvautt/decisions/`, notes and lessons in `projects/shvautt/notes/`. One observation remains open and unclassified: POSH rewriting `PWD` at startup, which makes builtin `pwd -L` return the physical path. The next experiment requires a separately defined and approved scope.
+
 ## Purpose
 
 The goal is to investigate how small software projects can remain portable, understandable, reliable, and maintainable as they evolve.
