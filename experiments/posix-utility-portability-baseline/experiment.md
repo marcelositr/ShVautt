@@ -299,7 +299,7 @@ Six of eight jobs passed both suites. The two failures were isolated:
 
 The `pwd.sh` correction starts a fresh instance of the selected test shell with a valid logical `PWD` that resolves to the current directory. It then checks builtin `pwd -L` and the default builtin mode independently of the preceding `cd`. The external `pwd -L` check receives the same explicit `PWD`. Physical-mode checks remain unchanged in meaning. No POSIX expectation was weakened; the test now isolates the behavior it claims to measure.
 
-The first run is exploratory evidence only. It does not establish BSD compatibility or universal POSIX conformance. The corrections require a new manual workflow run before their effectiveness can be claimed.
+At the time of this initial record, a new manual workflow run was still required. That follow-up was completed successfully in run #6, recorded below. The initial run remains historical evidence only and does not establish BSD compatibility or universal POSIX conformance.
 
 
 ## Manual CI correction: successful eight-target verification
