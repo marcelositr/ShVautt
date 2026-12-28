@@ -5,7 +5,7 @@ project: shvautt
 schema_version: 1
 title: ShVautt
 type: project-state
-updated_at: 2026-12-28T00:58:51.449Z
+updated_at: 2026-12-28T01:56:32Z
 ---
 
 # ShVautt
@@ -160,3 +160,29 @@ The first run is exploratory evidence only. No compatibility claim is made. The 
 ### Assistant-side smoke-check limitation
 
 The revised `pwd.sh` passed a limited smoke check under the assistant container's `/bin/sh` and Bash POSIX mode. That check is not Docker or NetBSD evidence. The assistant container did not provide Docker, and the required three-image Docker pre-validation was not performed before this temporary smoke check. This was a workflow-order deviation. No files were created or changed in the user's local environment. Before further test artifacts or test-file changes, run the existing utility suite in Debian Trixie Slim, Alpine and BusyBox standalone using each image's native `/bin/sh`; do not treat the assistant-side smoke check as a substitute.
+
+
+## Engcrate instance recovery and validation incident
+
+On 2026-12-27 (local time), the ShVautt working directory no longer contained its local `.engcrate/instance.json` marker or root `.gitignore`. The original instance identity was recovered from earlier recorded evidence and restored locally:
+
+- Instance ID: `88d5f8da-7ea9-474e-86f5-613515d5ad60`.
+- Original marker creation timestamp: `2026-12-27T19:21:52.916586562Z`.
+- The root `.gitignore` was restored from the official Engcrate instance template.
+- `engcrate instance register "$HOME/ShVautt" --label ShVautt` succeeded.
+- `engcrate instance current` resolved the original instance through the nearest ancestor marker.
+- `engcrate doctor --json` reported `healthy: true`, a valid global registry and two valid instance entries.
+
+The second registry entry, `~/ShVautt/--help` (instance ID `b8398502-6edb-408d-9850-88e184ee1446`), was created when `engcrate init --help` was mistakenly treated as a help query. This CLI does not support that subcommand form; it interpreted `--help` as a destination path and initialized a real instance. The entry and directory were deliberately preserved pending explicit approval to remove them.
+
+The cause of the original `.engcrate` and `.gitignore` disappearance remains unknown. The available shell history, Git state and registry evidence did not establish a responsible command or process. Do not attribute the loss to Git checkout/reset/clean or another cleanup operation without new evidence.
+
+The first `engcrate validate` after recovery checked seven Markdown files and found one schema error in `notes/manual-portability-ci.md`: its `created_at` and `updated_at` values were date-only strings, while the official Engcrate document schema requires RFC 3339 date-time values. The note's original creation time was not available; its date was normalized to `2026-12-27T00:00:00Z` rather than inventing a time of day. Its update timestamp was set to the actual correction time. The validation failure is not evidence of corruption in the instance registry.
+
+The local `.engcrate` marker, `.gitignore` and accidental `--help/` directory are instance-local artifacts and must not be committed as repository content. The incident is not closed until the corrected Markdown passes `engcrate validate` and the local Git status is reviewed.
+
+Prevention:
+- Consult the installed CLI's actual command documentation/source before assuming conventional `--help` support on a subcommand.
+- Do not infer the cause of missing local metadata from a later Git operation without evidence.
+- Preserve the original instance UUID and creation timestamp when recovering a marker from authoritative records.
+- Run `engcrate doctor` and `engcrate validate` after restoring instance metadata; treat registry health and document-schema validation as separate checks.
