@@ -371,7 +371,7 @@ The experiment may be concluded only when:
 
 ### Current implementation revision: twenty-one utilities (batch 6 matrix verified)
 
-Batch 6 adds `printf` and `test` to the corrected, verified 19-test batch 5 revision. The runner expects 21 tests. The corrected 21-test revision passed all seven contexts: 21/21 runtime and 21/21 syntax checks in each context, totaling **147/147 runtime and 147/147 syntax checks**, with zero failures. The four local contexts account for 84/84 checks in each category; the three Docker contexts account for 63/63. The contexts are local `/bin/sh` (Dash), explicit Dash, POSH, Bash POSIX mode, Debian Trixie Slim native `/bin/sh`, Alpine native `/bin/sh` (BusyBox ash), and BusyBox standalone native `/bin/sh`. These are seven execution contexts across four shell implementation families: Dash, POSH, Bash POSIX mode and BusyBox ash/sh. Local `/bin/sh` and explicit Dash share Dash; Alpine and BusyBox standalone share BusyBox. Batch 5's corrected 19-test revision remains historical evidence at 133/133 runtime and 133/133 syntax checks.
+Batch 6 adds `printf` and `test` to the corrected, verified 19-test batch 5 revision. The runner expects 21 tests. The corrected 21-test revision passed all seven original matrix contexts: 21/21 runtime and 21/21 syntax checks in each context, totaling **147/147 runtime and 147/147 syntax checks**, with zero failures. The four local contexts account for 84/84 checks in each category; the three Docker contexts account for 63/63. The contexts are local `/bin/sh` (Dash), explicit Dash, POSH, Bash POSIX mode, Debian Trixie Slim native `/bin/sh`, Alpine native `/bin/sh` (BusyBox ash), and BusyBox standalone native `/bin/sh`. These are seven execution contexts across four shell implementation families: Dash, POSH, Bash POSIX mode and BusyBox ash/sh. Local `/bin/sh` and explicit Dash share Dash; Alpine and BusyBox standalone share BusyBox. A later supplemental local run of this same 21-test suite produced 83/84 runtime and 84/84 syntax passes across four local contexts; POSH failed only the runtime case in `pwd.sh`. That separate observation is documented below and remains unclassified pending normative analysis. Batch 5's corrected 19-test revision remains historical evidence at 133/133 runtime and 133/133 syntax checks.
 
 The historical batch 4 16-test source revision, including `find`, `basename` and `dirname`, passed in seven execution contexts: 112/112 runtime and 112/112 syntax checks, with zero failures. The earlier 13-test 91/91 matrix and nine-test 63/63 matrix remain historical evidence for their respective source revisions only. The selected shell is applied to both syntax and runtime checks.
 
@@ -379,7 +379,7 @@ The historical 13-test seven-context matrix comprises 52/52 runtime and 52/52 sy
 
 Immediately before batch 4 files were added, the user reran the previous 13-test suite in the three Docker contexts: Debian Trixie Slim 13/13 runtime and syntax, Alpine 13/13, and BusyBox standalone 13/13. Total pre-validation: 39/39 runtime and 39/39 syntax checks. This is not a result for the batch 6 21-test revision.
 
-Container image IDs and repository digests, architecture, distribution releases and implementation versions are recorded in `experiment.md`. The batch 5 19-test revision is verified historical evidence. Batch 6 implemented the final two candidate utilities, `printf` and `test`; the corrected 21-test revision passed 147/147 runtime and 147/147 syntax checks across seven contexts. The remote inventory/documentation audit is complete. The user confirmed local branch synchronization, a clean working tree and successful `engcrate validate` (six Markdown files); the experiment is closed for its documented scope.
+Container image IDs and repository digests, architecture, distribution releases and implementation versions are recorded in `experiment.md`. The batch 5 19-test revision is verified historical evidence. Batch 6 implemented the final two candidate utilities, `printf` and `test`; the corrected 21-test revision passed 147/147 runtime and 147/147 syntax checks across seven contexts. The remote inventory/documentation audit for the original seven-context matrix is complete. The user confirmed local branch synchronization, a clean working tree and successful `engcrate validate` (six Markdown files). The supplemental POSH observation below remains an open classification task and is not part of the original matrix result.
 
 ### Historical results: `mkdir`/`rm`-only revision
 
@@ -456,3 +456,20 @@ The corrected workflow and tests were verified by [manual run #6](https://github
 Debian passed shell 30/30 runtime, 30/30 syntax and 11/11 static checks, plus utilities 21/21 runtime and 21/21 syntax. NetBSD passed shell 10/10 runtime and syntax and utilities 21/21 runtime and syntax. The other six targets also passed. Run #7 (ID `52289957961`) was cancelled and is not counted as a failed test run.
 
 PR #4, containing the `procps` workflow prerequisite and the corrected `pwd.sh` logical-`PWD` setup, was squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD outcomes remain exploratory; no general BSD compatibility claim is made. Earlier run #5 failures remain historical evidence for the pre-correction revision.
+
+
+## Supplemental local POSH verification (not a CI matrix run)
+
+The user later supplied results for the existing 21-test suite run locally under four shell invocation contexts:
+
+| Context | Runtime | Syntax |
+|---|---:|---:|
+| Local `/bin/sh` (Dash) | 21/21 | 21/21 |
+| Explicit Dash | 21/21 | 21/21 |
+| POSH | 20/21 | 21/21 |
+| Bash POSIX mode | 21/21 | 21/21 |
+| **Total** | **83/84** | **84/84** |
+
+POSH's sole runtime failure was `pwd.sh`: POSH rewrote `PWD` from the logical symlink path to the physical path during startup. Builtin `pwd -L` returned the physical path; external `/bin/pwd -L` returned the logical path. Syntax passed in all four contexts.
+
+Status: **observed, unclassified**. This is not a GitHub Actions run and must not be merged into the original 147/147 seven-context matrix. It does not yet prove POSIX non-conformance or a test defect. Before changing the test or classifying POSH, compare startup handling of `PWD` and builtin `pwd -L` with the applicable POSIX.1-2024 normative requirements. Preserve the current expected behavior until that analysis is complete.
