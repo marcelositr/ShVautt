@@ -1,11 +1,11 @@
 ---
-created_at: 2026-12-27
+created_at: 2026-12-27T00:00:00Z
 id: 6c34b9e7-1a2d-4d3e-9f61-0a5d6d5a8c21
 project: shvautt
 schema_version: 1
 title: Manual Portability CI
 type: project-note
-updated_at: 2026-12-27
+updated_at: 2026-12-28T01:56:32Z
 ---
 
 # Manual Portability CI
