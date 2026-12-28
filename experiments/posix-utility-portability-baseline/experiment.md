@@ -255,7 +255,7 @@ Do not infer general distribution compatibility from a limited set of utility te
 
 ## Conclusion
 
-The batch 6 21-test revision passed 147/147 runtime checks and 147/147 syntax checks across seven execution contexts, with zero failures. The final inventory contains the 21 utilities listed above, including explicit builtin/external coverage for `printf` and `test`. The user subsequently confirmed that the local branch was synchronized with `origin/experiment/utility-batch-6-builtins`, the working tree was clean, and `engcrate validate` passed for six Markdown files. The experiment is concluded for its documented scope. These results do not establish overall utility portability, universal POSIX compliance or BSD compatibility.
+The corrected batch 6 21-test revision passed 147/147 runtime checks and 147/147 syntax checks across seven execution contexts, with zero failures. The final inventory contains the 21 utilities listed above, including explicit builtin/external coverage for `printf` and `test`. The user subsequently confirmed that the local branch was synchronized with `origin/experiment/utility-batch-6-builtins`, the working tree was clean, and `engcrate validate` passed for six Markdown files. This closes the original seven-context matrix for its documented scope, not the later supplemental POSH observation recorded below. These results do not establish overall utility portability, universal POSIX compliance or BSD compatibility.
 
 
 ## Batch 5 verification correction: shell-generated environment and logical PWD
@@ -309,3 +309,26 @@ The corrections proposed after run #5 were verified by [workflow run #6](https:/
 Debian results: shell 30/30 runtime, 30/30 syntax, 11/11 static; utilities 21/21 runtime and 21/21 syntax. NetBSD results: shell 10/10 runtime and syntax; utilities 21/21 runtime and syntax. The other six target jobs also passed. Thus the Debian `procps` prerequisite and the isolated logical-`PWD` test correction both passed the complete selected matrix.
 
 Run #7 (ID `52289957961`) was cancelled and is not a test failure. PR #4 was subsequently squash-merged into `main` as `d575229ef447343b78e0679631edc180048e02cb`. BSD results remain exploratory evidence only; this run does not establish general BSD compatibility. The workflow remains manual-only.
+
+
+## Supplemental local multi-shell verification: POSH `pwd.sh` discrepancy
+
+After the original seven-context batch 6 matrix and successful manual CI run #6, the 21-test utility suite was run locally under four shell invocation contexts. Results supplied by the user:
+
+| Context | Runtime | Syntax |
+|---|---:|---:|
+| Local `/bin/sh` (Dash) | 21/21 | 21/21 |
+| Explicit Dash | 21/21 | 21/21 |
+| POSH | 20/21 | 21/21 |
+| Bash POSIX mode | 21/21 | 21/21 |
+| **Total** | **83/84** | **84/84** |
+
+The sole runtime failure was POSH's `pwd.sh` case. During startup, POSH rewrote `PWD` from the logical symlink path to its physical path. Builtin `pwd -L` consequently returned the physical path. The external `/bin/pwd -L` returned the logical path. Syntax checks passed in all four contexts.
+
+This is an **observed, unclassified behavior**, not a confirmed POSIX violation and not yet a confirmed test defect. The current evidence does not decide whether POSH's startup rewrite is permitted by POSIX.1-2024, whether the builtin's result is non-conforming, or whether the test setup relies on a shell-state assumption that must be adjusted. Preserve the test expectation until the normative requirements are checked; do not weaken the test or claim POSH non-conformance prematurely.
+
+This supplemental local run is separate from GitHub Actions run #6. Run #6 tested the utility suite under each target's native `/bin/sh`; its Debian multi-shell job applies Dash, POSH and Bash POSIX mode to the shell baseline, not to the utility suite. Therefore run #6 remains a successful CI result and does not cover this local POSH utility discrepancy.
+
+### Follow-up required
+
+Compare POSH startup handling of `PWD`, the shell's logical current working directory, and builtin `pwd -L` against the applicable POSIX.1-2024 shell and `pwd` requirements. Record the normative clauses and POSH version before classifying the observation. If a test defect is established, correct and rerun the suite; if an implementation difference or non-conformance is established, document the evidence without changing the oracle merely to obtain a pass.
