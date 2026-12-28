@@ -143,4 +143,15 @@ Batch 6 initial verification found a test-oracle defect: 140/147 runtime checks 
 
 The manual portability workflow and its required test suites are integrated into `main` by PR #2, squash merge commit `15e48515b5e0a91e99f5ea4457f041846da1d815`. The integration adds the workflow, the existing ten-test POSIX shell baseline, the existing 21-test POSIX utility baseline, and their relevant experiment records. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is generated from the selected target and limited to one concurrent job. The workflow has no automatic push, pull-request or scheduled trigger.
 
-GitHub reports the workflow as active on the default branch. It has not yet been executed by GitHub Actions, so image availability, VMActions VM setup, package prerequisites and actual test behavior remain unverified. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+GitHub reports the workflow as active on the default branch. Its first all-target, both-suite execution is recorded below; the initial run exposed two isolated failures that are being corrected and require a fresh run. Debian runs the full existing multi-shell runner; other targets run the ten existing shell test scripts directly under native `/bin/sh`, each in an isolated temporary workspace. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
+
+
+### First manual portability CI execution
+
+Workflow run [#5 / 52199391147](https://github.com/marcelositr/ShVautt/actions/runs/52199391147) executed all eight targets with both suites. Six jobs passed: Alpine, BusyBox standalone, Void glibc, Void musl, FreeBSD and OpenBSD.
+
+Debian passed all 30 shell syntax checks and all 21 utility runtime/syntax checks, but POSH had one runtime failure in `traps.sh`: the external `kill` utility was absent. Dash and Bash POSIX mode passed. The workflow package list is being corrected to install `procps`.
+
+NetBSD passed all ten shell runtime/syntax checks and all 21 utility syntax checks, but had one utility runtime failure in `pwd.sh`. The test incorrectly assumed that NetBSD `sh`'s builtin `cd` retained a logical symlink path. NetBSD's manual documents that its builtin `cd` does not support `-L`. The test is being revised to initialize a fresh selected shell with a valid logical `PWD`, isolating builtin and external `pwd -L` from `cd` behavior.
+
+The first run is exploratory evidence only. No compatibility claim is made. The workflow and test corrections require a new manual run before the matrix can be considered verified.
