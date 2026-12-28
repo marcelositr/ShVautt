@@ -1,45 +1,70 @@
-# Accepted Engineering Decisions
+# Portable POSIX Engineering Principles
 
-This page indexes the currently accepted ShVautt decisions. The linked decision records are canonical and contain the full rationale and consequences.
+These principles define the default approach for software intended to be portable across POSIX environments. They are technical guidance, not a claim that every system implements every optional facility identically.
 
-## 1. Engineering Workflow
+## 1. Define the portability contract
 
-[Canonical record](../projects/shvautt/decisions/engineering-workflow.md)  
-ID: `bebf9ba1-d872-4313-bfc0-58763b88ee68`
+- State the required POSIX edition and intended operating-system scope.
+- Identify the interpreter and external utility dependencies.
+- Separate required behavior from optional features and implementation-specific enhancements.
+- If a script intentionally requires Bash, KornShell or another implementation, declare that dependency instead of calling the script POSIX-portable.
 
-Key commitments:
+## 2. Use POSIX shell as the portable baseline
 
-- One repository is the source of truth for all laboratory work.
-- Evidence takes precedence over assumptions.
-- Experiments should be reproducible when reasonably possible.
-- Portability claims must match tested platforms.
-- AI-generated work receives normal technical review.
-- Commits and pushes require explicit owner authorization.
+- Use `#!/bin/sh` for scripts targeting the system POSIX shell.
+- Use POSIX shell syntax and avoid Bash-only constructs.
+- Make quoting and expansion intentional.
+- Understand when word splitting and pathname expansion occur.
+- Handle redirections, pipelines, traps and exit statuses explicitly.
+- Prefer clear, maintainable code over compressed or clever constructions.
+- Avoid unnecessary external dependencies and assumptions about terminal capabilities.
 
-## 2. Experiment Lifecycle
+## 3. Use POSIX utility interfaces
 
-[Canonical record](../projects/shvautt/decisions/experiment-lifecycle.md)  
-ID: `45d68f92-4686-4820-8296-720fe71749aa`
+- Prefer options and operands defined by the selected POSIX edition.
+- Do not assume GNU long options, GNU extensions or BusyBox-specific behavior.
+- Check each utility's normative specification; similar names do not imply identical interfaces.
+- Account for utilities whose behavior depends on locale, timezone, environment or filesystem state.
+- Distinguish shell builtins from external utilities. The two forms may have different availability and behavior.
 
-Stages: Definition, Hypothesis, Environment, Execution, Verification, Evaluation and Conclusion.
+## 4. Treat portability checks as complementary
 
-Failed and inconclusive results remain valid records. Document environment, evidence, limitations and significant scope changes. Experiments do not automatically become products.
+- Test with independent shell implementations where available, such as Dash, POSH and Bash in POSIX mode.
+- Use BusyBox ash as an additional implementation family.
+- Test utilities against genuinely different userlands, such as GNU and BusyBox.
+- Avoid counting multiple invocation contexts of the same implementation as independent implementations.
+- Use static analysis, including `checkbashisms`, as an additional signal only.
+- Syntax checks and runtime tests are both necessary; neither alone proves portability.
 
-## 3. POSIX Shell Engineering Rules
+## 5. Make tests prove what they claim
 
-[Canonical record](../projects/shvautt/decisions/posix-shell-engineering-rules.md)  
-ID: `c776182d-ce04-4d9e-a0d1-d82a2ed31c42`
+- Define expected behavior from the normative specification before writing assertions.
+- Check exact stdout, relevant stderr, exit status and filesystem side effects.
+- For redirection tests, verify both the destination and the originating file descriptor.
+- Verify both positive and negative conditions. An expected file containing output is not enough if the wrong stream could have produced it.
+- Ensure missing prerequisites fail before the suite starts; never silently skip mandatory checks and report success.
+- Review the test oracle independently of the implementation under test.
 
-Key commitments:
+## 6. Control the environment
 
-- Default portable interpreter: `#!/bin/sh`.
-- POSIX shell syntax and standard utilities; no Bash-only syntax or unmarked GNU assumptions.
-- Explicit quoting, expansion, redirection and status handling.
-- Prefer simple, maintainable code and minimal dependencies.
-- Test with Dash, POSH and Bash POSIX mode as independent checks where available.
-- Use `checkbashisms` as auxiliary static analysis, not proof.
-- Never claim universal POSIX or cross-platform compatibility from a narrow test matrix.
+- Set a deterministic locale such as `LC_ALL=C` when locale-specific behavior is not under investigation.
+- Set a controlled timezone such as `TZ=UTC0` for date-related tests.
+- Use isolated temporary directories and deterministic fixtures.
+- Record implementation identity, version, operating system, architecture and relevant environment.
+- Separate test-harness dependencies from the utility or shell behavior being tested.
 
-## Decision governance
+## 7. Report evidence conservatively
 
-This index does not create or change decisions. A new or revised decision must be explicitly discussed, approved and recorded in the canonical decision directory. Update this index afterward.
+- A passing test establishes only the tested behavior, input, implementation and environment.
+- A test matrix is a set of observations, not a universal proof.
+- Preserve historical results with the source revision and test inventory they describe.
+- Distinguish normative requirements, observed behavior, interpretation and speculation.
+- Do not classify unspecified or implementation-defined behavior as a violation.
+- Leave unresolved cases unclassified until the specification and test design have been examined.
+
+## 8. Review generated code and test fixtures
+
+- Inspect the exact serialized source after generation or transformation.
+- Check for accidental escaping, altered backslashes, missing newlines and unintended fixture contents.
+- Compare byte-for-byte output when formatting is part of the behavior.
+- A test expectation defect must be corrected and rerun; it must not be presented as an implementation correction.
