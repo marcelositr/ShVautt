@@ -1,0 +1,251 @@
+name: Manual Portability CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to test
+        required: true
+        type: choice
+        default: debian
+        options: [debian, alpine, busybox, void-glibc, void-musl, freebsd, openbsd, netbsd, all]
+      suite:
+        description: Test suite to execute
+        required: true
+        type: choice
+        default: both
+        options: [shell, utilities, both]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-portability-ci
+  cancel-in-progress: false
+
+jobs:
+  portability:
+    name: Test ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUITE: ${{ inputs.suite }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        target: ${{ inputs.target == 'all' && fromJSON('["debian","alpine","busybox","void-glibc","void-musl","freebsd","openbsd","netbsd"]') || fromJSON(format('["{0}"]', inputs.target)) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run in Linux container
+        if: contains(fromJSON('["debian","alpine","busybox","void-glibc","void-musl"]'), matrix.target)
+        env:
+          TARGET: ${{ matrix.target }}
+          SUITE: ${{ inputs.suite }}
+          IMAGE: ${{ matrix.target == 'debian' && 'debian:trixie-slim' || matrix.target == 'alpine' && 'alpine:latest' || matrix.target == 'busybox' && 'busybox:latest' || matrix.target == 'void-glibc' && 'ghcr.io/void-linux/void-glibc-full:latest' || 'ghcr.io/void-linux/void-musl-full:latest' }}
+        shell: bash
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
+            -e TARGET="$TARGET" -e SUITE="$SUITE" \
+            "$IMAGE" /bin/sh -c '
+              status=0
+              run_native_shell()
+              {
+                  test_dir=/work/experiments/posix-shell-baseline/tests
+                  tmpdir=$(mktemp -d) || return 1
+                  passed=0
+                  failed=0
+                  for test_name in control-flow.sh exit-status.sh functions.sh parameters.sh pipelines.sh quoting.sh redirections.sh substitution.sh traps.sh variables.sh; do
+                      test_file=$test_dir/$test_name
+                      workdir=$tmpdir/${test_name%.sh}
+                      if [ ! -f "$test_file" ] || ! mkdir "$workdir"; then
+                          echo "FAIL setup: $test_name"
+                          failed=$((failed + 1))
+                          continue
+                      fi
+                      if ! /bin/sh -n "$test_file"; then
+                          echo "FAIL syntax: $test_name"
+                          failed=$((failed + 1))
+                      elif /bin/sh "$test_file" "$workdir"; then
+                          echo "PASS native /bin/sh: $test_name"
+                          passed=$((passed + 1))
+                      else
+                          echo "FAIL runtime: $test_name"
+                          failed=$((failed + 1))
+                      fi
+                  done
+                  rm -rf "$tmpdir"
+                  echo "Native shell tests: $passed passed, $failed failed"
+                  [ "$passed" -eq 10 ] && [ "$failed" -eq 0 ]
+              }
+              run_shell()
+              {
+                  if [ "$TARGET" = debian ]; then
+                      apt-get update || return 1
+                      apt-get install -y --no-install-recommends bash posh devscripts || return 1
+                      /bin/sh experiments/posix-shell-baseline/tests/run.sh
+                  else
+                      run_native_shell
+                  fi
+              }
+              run_utilities()
+              {
+                  TEST_SHELL=/bin/sh /bin/sh experiments/posix-utility-portability-baseline/tests/run.sh
+              }
+              echo "Environment: $TARGET ($IMAGE)"
+              case "$SUITE" in
+                  shell) run_shell || status=1 ;;
+                  utilities) run_utilities || status=1 ;;
+                  both) run_shell || status=1; run_utilities || status=1 ;;
+                  *) echo "ERROR: unknown suite: $SUITE" >&2; exit 2 ;;
+              esac
+              exit "$status"
+            '
+
+      - name: Run in FreeBSD VM
+        if: matrix.target == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          envs: SUITE
+          run: |
+            status=0
+            run_shell()
+            {
+                test_dir=experiments/posix-shell-baseline/tests
+                tmpdir=$(mktemp -d) || return 1
+                passed=0
+                failed=0
+                for test_name in control-flow.sh exit-status.sh functions.sh parameters.sh pipelines.sh quoting.sh redirections.sh substitution.sh traps.sh variables.sh; do
+                    test_file=$test_dir/$test_name
+                    workdir=$tmpdir/${test_name%.sh}
+                    if [ ! -f "$test_file" ] || ! mkdir "$workdir"; then
+                        echo "FAIL setup: $test_name"
+                        failed=$((failed + 1))
+                        continue
+                    fi
+                    if ! /bin/sh -n "$test_file"; then
+                        echo "FAIL syntax: $test_name"
+                        failed=$((failed + 1))
+                    elif /bin/sh "$test_file" "$workdir"; then
+                        echo "PASS native /bin/sh: $test_name"
+                        passed=$((passed + 1))
+                    else
+                        echo "FAIL runtime: $test_name"
+                        failed=$((failed + 1))
+                    fi
+                done
+                rm -rf "$tmpdir"
+                echo "Native shell tests: $passed passed, $failed failed"
+                [ "$passed" -eq 10 ] && [ "$failed" -eq 0 ]
+            }
+            run_utilities()
+            {
+                TEST_SHELL=/bin/sh /bin/sh experiments/posix-utility-portability-baseline/tests/run.sh
+            }
+            uname -a
+            case "$SUITE" in
+                shell) run_shell || status=1 ;;
+                utilities) run_utilities || status=1 ;;
+                both) run_shell || status=1; run_utilities || status=1 ;;
+                *) echo "ERROR: unknown suite: $SUITE" >&2; exit 2 ;;
+            esac
+            exit "$status"
+
+      - name: Run in OpenBSD VM
+        if: matrix.target == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          envs: SUITE
+          run: |
+            status=0
+            run_shell()
+            {
+                test_dir=experiments/posix-shell-baseline/tests
+                tmpdir=$(mktemp -d) || return 1
+                passed=0
+                failed=0
+                for test_name in control-flow.sh exit-status.sh functions.sh parameters.sh pipelines.sh quoting.sh redirections.sh substitution.sh traps.sh variables.sh; do
+                    test_file=$test_dir/$test_name
+                    workdir=$tmpdir/${test_name%.sh}
+                    if [ ! -f "$test_file" ] || ! mkdir "$workdir"; then
+                        echo "FAIL setup: $test_name"
+                        failed=$((failed + 1))
+                        continue
+                    fi
+                    if ! /bin/sh -n "$test_file"; then
+                        echo "FAIL syntax: $test_name"
+                        failed=$((failed + 1))
+                    elif /bin/sh "$test_file" "$workdir"; then
+                        echo "PASS native /bin/sh: $test_name"
+                        passed=$((passed + 1))
+                    else
+                        echo "FAIL runtime: $test_name"
+                        failed=$((failed + 1))
+                    fi
+                done
+                rm -rf "$tmpdir"
+                echo "Native shell tests: $passed passed, $failed failed"
+                [ "$passed" -eq 10 ] && [ "$failed" -eq 0 ]
+            }
+            run_utilities()
+            {
+                TEST_SHELL=/bin/sh /bin/sh experiments/posix-utility-portability-baseline/tests/run.sh
+            }
+            uname -a
+            case "$SUITE" in
+                shell) run_shell || status=1 ;;
+                utilities) run_utilities || status=1 ;;
+                both) run_shell || status=1; run_utilities || status=1 ;;
+                *) echo "ERROR: unknown suite: $SUITE" >&2; exit 2 ;;
+            esac
+            exit "$status"
+
+      - name: Run in NetBSD VM
+        if: matrix.target == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          envs: SUITE
+          run: |
+            status=0
+            run_shell()
+            {
+                test_dir=experiments/posix-shell-baseline/tests
+                tmpdir=$(mktemp -d) || return 1
+                passed=0
+                failed=0
+                for test_name in control-flow.sh exit-status.sh functions.sh parameters.sh pipelines.sh quoting.sh redirections.sh substitution.sh traps.sh variables.sh; do
+                    test_file=$test_dir/$test_name
+                    workdir=$tmpdir/${test_name%.sh}
+                    if [ ! -f "$test_file" ] || ! mkdir "$workdir"; then
+                        echo "FAIL setup: $test_name"
+                        failed=$((failed + 1))
+                        continue
+                    fi
+                    if ! /bin/sh -n "$test_file"; then
+                        echo "FAIL syntax: $test_name"
+                        failed=$((failed + 1))
+                    elif /bin/sh "$test_file" "$workdir"; then
+                        echo "PASS native /bin/sh: $test_name"
+                        passed=$((passed + 1))
+                    else
+                        echo "FAIL runtime: $test_name"
+                        failed=$((failed + 1))
+                    fi
+                done
+                rm -rf "$tmpdir"
+                echo "Native shell tests: $passed passed, $failed failed"
+                [ "$passed" -eq 10 ] && [ "$failed" -eq 0 ]
+            }
+            run_utilities()
+            {
+                TEST_SHELL=/bin/sh /bin/sh experiments/posix-utility-portability-baseline/tests/run.sh
+            }
+            uname -a
+            case "$SUITE" in
+                shell) run_shell || status=1 ;;
+                utilities) run_utilities || status=1 ;;
+                both) run_shell || status=1; run_utilities || status=1 ;;
+                *) echo "ERROR: unknown suite: $SUITE" >&2; exit 2 ;;
+            esac
+            exit "$status"

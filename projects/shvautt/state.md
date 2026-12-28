@@ -1,0 +1,146 @@
+---
+created_at: 2026-12-27T19:26:41.601763309Z
+id: 784179f6-0675-48d7-ab0d-bf7962bedd20
+project: shvautt
+schema_version: 1
+title: ShVautt
+type: project-state
+updated_at: 2026-12-28T00:14:51.651Z
+---
+
+# ShVautt
+
+## Current status
+
+The ShVautt engineering laboratory has been initialized and its engineering workflow is established.
+
+The repository is the single source of truth for laboratory work, including source code, experiments, technical decisions, documentation, tests and results.
+
+The initial engineering direction focuses on portable Unix software, POSIX shell correctness, software reliability, maintainability and AI-assisted development.
+
+The following engineering decisions have been accepted:
+
+- Engineering Workflow.
+- Experiment Lifecycle.
+- POSIX Shell Engineering Rules.
+
+## Completed experiment: POSIX Shell Portability Baseline
+
+The first experiment completed its initial verification on Debian GNU/Linux 13 (Trixie), x86_64.
+
+The ten focused shell tests passed at runtime and syntax-check levels under Dash, POSH and Bash in POSIX mode. The checkbashisms static analysis also passed for all ten test scripts and the runner.
+
+The existing shell test suite was additionally executed using the native shell in three Docker images:
+
+- Debian Trixie Slim, using Dash.
+- Alpine, using BusyBox ash.
+- BusyBox standalone, using BusyBox sh.
+
+All ten tests passed at runtime and syntax-check levels in each image. Alpine and BusyBox are separate image contexts but belong to the same BusyBox implementation family.
+
+The initial false-positive stderr test and the runner's handling of missing prerequisites were corrected and documented. The existing ten-test suite passed a fresh three-image native-shell pre-validation (30/30 runtime and 30/30 syntax checks). The runner's deliberate missing-prerequisite path then passed all four negative cases: `dash`, `posh`, `bash` and `checkbashisms` were each omitted individually; every run returned status 1, identified the missing tool, printed the incomplete-prerequisites summary, produced no stdout and stopped before suite execution. No repository files were created or changed during these tests.
+
+## Completed experiment: POSIX Utility Portability Baseline
+
+The second experiment completed its documented Linux utility baseline. The audit-corrected nine-test revision passed its complete local and Docker matrix. Batch 3's 13-test revision passed 91/91 runtime and 91/91 syntax checks; batch 4's 16-test revision passed 112/112 in each category; batch 5's corrected 19-test revision passed 133/133 in each category; and batch 6's corrected 21-test revision passed all seven contexts: **147/147 runtime and 147/147 syntax checks**, with zero failures. The user confirmed that the local branch `experiment/utility-batch-6-builtins` was synchronized with its remote at `dceaa70`, the working tree was clean, and `engcrate validate` passed for six Markdown files. The experiment is closed for its documented scope, without claiming universal POSIX compliance or BSD compatibility.
+
+The initial candidate inventory and test plan are documented under `experiments/posix-utility-portability-baseline/`.
+
+The current working test set now contains twenty-one independent utility scripts:
+
+- `tests/run.sh`: runner, syntax/runtime checks and temporary workspace management; harness prerequisites are `mkdir`, `rm`, `cmp` and `ln`.
+- `tests/cat.sh`: file order, stdin, repeated `-`, empty input, byte preservation, `-u` and missing-file behavior. It uses `cmp -s` as a byte-exact test oracle.
+- `tests/cmp.sh`: equality, differences, `-l`, `-s`, prefix/EOF, stdin and error status.
+- `tests/mkdir.sh` and `tests/rm.sh`: directory creation/removal, multiple operands, `-p`, `-f` and recursive behavior.
+- `tests/cut.sh`: byte, character and field selection, delimiter behavior, `-s`, selection-list ordering and stdin.
+- `tests/grep.sh`: BRE/ERE matching, multiple patterns, inversion, stdin, no-match and error status.
+- `tests/sed.sh`: address selection, substitution, deletion, `-n`, multiple scripts and stdin.
+- `tests/tr.sh`: translation, deletion, squeezing, POSIX character classes and combined options.
+- `tests/wc.sh`: line, word, byte and character counts, combined options and stdin.
+- `tests/sort.sh`: lexical, reverse, numeric and unique ordering, multiple operands and stdin.
+- `tests/uniq.sh`: adjacent duplicate suppression, counts, duplicate-only and unique-only selection, stdin.
+- `tests/head.sh`: selected line count, default count, oversized count and stdin.
+- `tests/tail.sh`: selected line count, zero lines, default count, oversized count, `+N` and stdin.
+- `tests/find.sh`: recursive traversal, name/type predicates, explicit/default print, multiple starting paths, paths with spaces and missing-root errors. The runner prepares its fixture.
+- `tests/basename.sh`: plain/relative/absolute paths, trailing slashes, suffix matching/non-matching, root and spaces.
+- `tests/dirname.sh`: plain/relative/absolute paths, trailing slashes, root, empty string and spaces.
+- `tests/pwd.sh`: shell builtin and external utility logical/physical paths through a symbolic link.
+- `tests/env.sh`: environment display, inherited and isolated assignments, utility arguments, status propagation and missing utility.
+- `tests/date.sh`: POSIX format fields, newline and range validation, and UTC behavior.
+- `tests/printf.sh`: shell builtin and external utility format processing, repeated operands, `%b` escapes and exact output boundaries.
+- `tests/test.sh`: shell builtin and external utility string, integer and file predicates with explicit true/false statuses.
+
+The audit-corrected nine-test source revision passed historically in seven execution contexts:
+
+- Local `/bin/sh` (Dash): 9/9 runtime, 9/9 syntax.
+- Local explicit Dash: 9/9 runtime, 9/9 syntax.
+- Local POSH: 9/9 runtime, 9/9 syntax.
+- Local Bash POSIX mode: 9/9 runtime, 9/9 syntax.
+- Debian Trixie Slim native `/bin/sh` (Dash): 9/9 runtime, 9/9 syntax.
+- Alpine native `/bin/sh` (BusyBox ash): 9/9 runtime, 9/9 syntax.
+- BusyBox standalone native `/bin/sh`: 9/9 runtime, 9/9 syntax.
+
+Total: 63/63 runtime checks and 63/63 syntax checks, with zero failures. The four local contexts account for 36/36 checks in each category; the three Docker contexts account for 27/27. The runner applies the selected interpreter to both syntax checks and execution. Local `/bin/sh` and explicit Dash are separate invocation contexts using the same shell implementation; Alpine and BusyBox standalone are separate contexts within the BusyBox implementation family. The matrix represents four shell implementation families: Dash, POSH, Bash POSIX mode and BusyBox ash/sh.
+
+The historical 13-test revision passed in seven execution contexts:
+
+- Local `/bin/sh` (Dash): 13/13 runtime, 13/13 syntax.
+- Local explicit Dash: 13/13 runtime, 13/13 syntax.
+- Local POSH: 13/13 runtime, 13/13 syntax.
+- Local Bash POSIX mode: 13/13 runtime, 13/13 syntax.
+- Debian Trixie Slim native `/bin/sh` (Dash): 13/13 runtime, 13/13 syntax.
+- Alpine native `/bin/sh` (BusyBox ash): 13/13 runtime, 13/13 syntax.
+- BusyBox standalone native `/bin/sh`: 13/13 runtime, 13/13 syntax.
+
+Total for that historical revision: 91/91 runtime and 91/91 syntax checks, zero failures. The four local contexts contribute 52/52 in each category; the three Docker contexts contribute 39/39. These are seven execution contexts across four shell implementation families, not seven independent implementations.
+
+Immediately before batch 4 test files were created, the previous 13-test suite was pre-validated in the three native Docker contexts: Debian Trixie Slim 13/13 runtime and syntax, Alpine 13/13, and BusyBox standalone 13/13. Total pre-validation: 39/39 runtime and 39/39 syntax checks. This is evidence for the prior 13-test revision only, not for the batch 5 19-test source revision.
+
+The user also ran `engcrate validate`: six Markdown files checked, validation passed. The working tree was clean and the local branch was synchronized with its remote before this documentation update.
+
+Docker image IDs, architecture, distribution releases and utility versions are recorded in `experiments/posix-utility-portability-baseline/experiment.md`.
+
+The earlier four-test revision (28/28 runtime and 28/28 syntax), the `mkdir`/`rm` 14/14 results, and the 13-test 91/91 matrix remain historical evidence for their respective revisions only. They are not added to the verified batch 4 16-test totals. The verified batch 4 16-test revision passed 112/112 runtime and 112/112 syntax checks across seven contexts. No overall POSIX utility portability, universal conformance or BSD compatibility claim is justified.
+
+## Previous experiment results
+
+POSIX Shell Portability Baseline:
+
+- Runtime: 30 passed, 0 failed.
+- Syntax: 30 passed, 0 failed.
+- Static analysis: 11 passed, 0 failed.
+- Additional Docker verification: 30 runtime checks and 30 syntax checks passed across Debian Trixie Slim, Alpine and BusyBox images.
+
+These results apply only to the documented test suite and tested environments. They do not establish universal POSIX compliance or BSD compatibility.
+
+## Experiment 002 closure and remaining independent task
+
+The audit correction to `tr.sh` is complete. The combined `tr -ds` test now provides repeated spaces after deletion, requiring squeeze to reduce them. The corrected nine-test suite passed in all seven contexts: 63/63 runtime and 63/63 syntax checks, with zero failures.
+
+The POSIX utility records include specification links for all 21 implemented utilities and standardized reproduction commands. The corrected batch 5 19-test revision passed 133/133 runtime and 133/133 syntax checks across seven contexts. The corrected batch 6 21-test revision passed 147/147 runtime and 147/147 syntax checks across seven contexts, with zero failures. Immediately before batch 4, the previous 13-test suite passed the required three-Docker pre-validation (39/39 runtime and 39/39 syntax). The 13-test 91/91 and nine-test 63/63 matrices remain historical evidence for their respective source revisions. Raw stdout/stderr logs were not retained as repository artifacts; the commands in the experiment records are reproducibility instructions.
+
+The POSIX Shell Baseline runner's executable mode is `100755`. Its deliberate missing-prerequisite failure path is verified for all four mandatory tools. The task is closed within the documented Linux test scope.
+
+## Experiment 001 closure and next laboratory task
+
+The POSIX Shell Baseline runner's deliberate missing-prerequisite failure path is closed after the three-image pre-validation and four successful negative cases. This task remains separate from the completed POSIX Utility Portability Baseline and is not counted as a failure or pending item in Experiment 002. The next experiment requires a separately defined and approved scope. Do not infer BSD compatibility from the Linux-only evidence collected so far.
+
+
+## Batch 5 verification correction
+
+The first nineteen-test matrix yielded 125/133 runtime passes and 133/133 syntax passes. All seven `env.sh` failures came from rejecting the child shell's automatically maintained `PWD` after `env -i`; the additional Bash POSIX `pwd.sh` failure came from running builtin `pwd -P` before the external logical-path check, which changed exported `PWD` to the physical path. Both test expectations have been corrected in the batch 5 branch. The corrected nineteen-test source revision subsequently passed all seven contexts: 133/133 runtime and 133/133 syntax checks, with zero failures. The earlier 125/133 result remains historical evidence for the superseded test revision only.
+
+
+## Batch 6 implementation status
+
+The 21-test revision is published on `experiment/utility-batch-6-builtins`. New tests `printf.sh` and `test.sh` distinguish shell builtins from external utilities using direct invocation and `env` lookup. The runner inventory is exactly 21, and `printf.sh`, `test.sh` and `run.sh` retain Git mode `100755`. The immediately preceding 19-test suite passed the required Docker pre-validation: 57/57 runtime and 57/57 syntax checks across Debian Trixie Slim, Alpine and BusyBox standalone. The corrected 21-test revision passed the full seven-context matrix: 147/147 runtime and 147/147 syntax checks, with zero failures. The local Engcrate validation and final documentation consistency checks were completed successfully; the experiment is closed for its documented scope.
+
+
+Batch 6 initial verification found a test-oracle defect: 140/147 runtime checks passed and 147/147 syntax checks passed across seven contexts. All seven runtime failures were the `printf` format-reuse expectation including a final newline absent from actual output. The expected fixture was corrected in commit `19954ae367473a7ad08b4f5673c2e86e2c662d69`. The corrected 21-test source revision subsequently passed 147/147 runtime and 147/147 syntax checks across all seven contexts, with zero failures. The initial failed run remains historical evidence for the superseded fixture.
+
+
+## Manual Portability CI
+
+The initial manual portability workflow is published on branch `ci/manual-portability-matrix` in `.github/workflows/portability.yml`. It provides selectable Debian, Alpine, BusyBox, Void glibc, Void musl, FreeBSD, OpenBSD and NetBSD targets, plus shell/utilities/both suite selection. The matrix is limited to one concurrent target, and the workflow has no automatic push, pull-request or scheduled trigger.
+
+The workflow is not yet merged into `main` and has not been executed by GitHub Actions. Its first execution is required to validate image availability, VMActions VM setup, package prerequisites and actual test behavior. The Debian target runs the full existing shell runner; other targets run the ten shell test scripts directly under native `/bin/sh`. All targets can run the existing 21-test utility suite under native `/bin/sh`. BSD results are exploratory and must not be treated as compatibility claims. Design and limitations are recorded in `projects/shvautt/notes/manual-portability-ci.md`.
